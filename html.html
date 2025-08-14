@@ -1,0 +1,3466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Global Disease Encyclopedia</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            color: #fff;
+            line-height: 1.6;
+        }
+
+        header {
+            background: rgba(0, 0, 0, 0.7);
+            padding: 20px;
+            text-align: center;
+            position: fixed;
+            width: 100%;
+            z-index: 1000;
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            color: #00d4ff;
+            text-shadow: 0 0 10px rgba(0, 212, 255, 0.5);
+        }
+
+        .language-toggle {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+        }
+
+        .language-toggle button {
+            background: #00d4ff;
+            border: none;
+            padding: 10px 20px;
+            color: #fff;
+            cursor: pointer;
+            border-radius: 5px;
+            font-size: 1em;
+            transition: background 0.3s;
+        }
+
+        .language-toggle button:hover {
+            background: #0097cc;
+        }
+
+        .intro {
+            padding: 100px 20px 50px;
+            text-align: center;
+            background: url('https://source.unsplash.com/random/1600x900/?health') no-repeat center;
+            background-size: cover;
+            color: #fff;
+            text-shadow: 0 0 5px rgba(0, 0, 0, 0.7);
+        }
+
+        .intro h2 {
+            font-size: 2.2em;
+            margin-bottom: 20px;
+            color: #00d4ff;
+        }
+
+        .intro p {
+            max-width: 800px;
+            margin: 0 auto;
+            font-size: 1.2em;
+        }
+
+        .search-container {
+            margin: 30px auto;
+            max-width: 600px;
+            text-align: center;
+        }
+
+        .search-container input {
+            width: 80%;
+            padding: 15px;
+            font-size: 1.1em;
+            border: none;
+            border-radius: 25px 0 0 25px;
+            outline: none;
+        }
+
+        .search-container button {
+            padding: 15px 20px;
+            font-size: 1.1em;
+            border: none;
+            background: #00d4ff;
+            color: #fff;
+            border-radius: 0 25px 25px 0;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .search-container button:hover {
+            background: #0097cc;
+        }
+
+        #results {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 20px;
+        }
+
+        .disease-card {
+            background: rgba(255, 255, 255, 0.95);
+            color: #333;
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s;
+        }
+
+        .disease-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .disease-card h3 {
+            color: #2a5298;
+            font-size: 1.8em;
+            margin-bottom: 10px;
+        }
+
+        .disease-card p {
+            margin: 10px 0;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.7);
+            color: #fff;
+            position: relative;
+            bottom: 0;
+            width: 100%;
+        }
+
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 1.8em;
+            }
+
+            .intro h2 {
+                font-size: 1.8em;
+            }
+
+            .search-container input, .search-container button {
+                font-size: 1em;
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Global Disease Encyclopedia</h1>
+        <div class="language-toggle">
+            <button onclick="toggleLanguage('en')">English</button>
+            <button onclick="toggleLanguage('ar')">العربية</button>
+        </div>
+    </header>
+
+    <section class="intro">
+        <h2>Welcome to Your Health Resource</h2>
+        <p>Explore a comprehensive database of 190 diseases from around the world, complete with their treatments and medical specifications. Our mission is to empower you with knowledge to understand and manage health conditions effectively. Search below to find detailed information in English or Arabic.</p>
+    </section>
+
+    <div class="search-container">
+        <input type="text" id="searchInput" placeholder="Enter disease name...">
+        <button onclick="searchDisease()">Search</button>
+    </div>
+
+    <div id="results"></div>
+
+    <footer>
+        <p>&copy; 2025 Global Disease Encyclopedia. All rights reserved.</p>
+    </footer>
+
+    <script>
+        const diseases = [
+            {
+                name: { en: "Malaria", ar: "الملاريا" },
+                description: { 
+                    en: "A parasitic infection transmitted by Anopheles mosquitoes, causing fever, chills, and anemia.",
+                    ar: "عدوى طفيلية تنتقل عن طريق بعوض الأنوفيليس، تسبب الحمى والقشعريرة وفقر الدم."
+                },
+                treatment: { 
+                    en: "Antimalarial drugs like artemisinin-based combination therapies (ACTs), mosquito nets, and insect repellents.",
+                    ar: "أدوية مضادة للملاريا مثل العلاجات المركبة القائمة على الأرتيميسينين، وشبكات البعوض، وطاردات الحشرات."
+                },
+                specifications: { 
+                    en: "Caused by Plasmodium parasites. Severe in tropical regions. Preventive measures include prophylaxis for travelers.",
+                    ar: "تسببها طفيليات البلازموديوم. شديدة في المناطق الاستوائية. تشمل التدابير الوقائية العلاج الوقائي للمسافرين."
+                }
+            },
+            {
+                name: { en: "Tuberculosis", ar: "السل" },
+                description: { 
+                    en: "A bacterial infection caused by Mycobacterium tuberculosis, primarily affecting the lungs.",
+                    ar: "عدوى بكتيرية تسببها الميكوبكتيريا السلية، تؤثر بشكل رئيسي على الرئتين."
+                },
+                treatment: { 
+                    en: "Antibiotics like isoniazid and rifampicin for 6-9 months. Multidrug-resistant TB requires longer treatment.",
+                    ar: "مضادات حيوية مثل الإيزونيازيد والريفامبيسين لمدة 6-9 أشهر. السل المقاوم للأدوية المتعددة يتطلب علاجًا أطول."
+                },
+                specifications: { 
+                    en: "Spread through airborne droplets. Latent TB may not show symptoms but can become active.",
+                    ar: "ينتشر عبر القطرات المحمولة بالهواء. السل الكامن قد لا يظهر أعراضًا لكنه قد يصبح نشطًا."
+                }
+            },
+            {
+        "id": 1,
+        "name": { "en": "Hypertension", "ar": "ارتفاع ضغط الدم" },
+        "description": { 
+            "en": "A condition where blood pressure is consistently elevated, increasing heart disease risk.",
+            "ar": "حالة يكون فيها ضغط الدم مرتفعًا باستمرار، مما يزيد من مخاطر أمراض القلب."
+        },
+        "treatment": { 
+            "en": "Lifestyle changes, antihypertensive medications, and regular monitoring.",
+            "ar": "تغييرات في نمط الحياة، أدوية خفض ضغط الدم، والمراقبة المنتظمة."
+        },
+        "specifications": { 
+            "en": "Risk factors include obesity, stress, and family history. Common in adults.",
+            "ar": "تشمل عوامل الخطر السمنة، التوتر، والتاريخ العائلي. شائع بين البالغين."
+        }
+    },
+    {
+        "id": 2,
+        "name": { "en": "Diabetes Mellitus", "ar": "السكري" },
+        "description": { 
+            "en": "A metabolic disorder causing high blood sugar due to insulin issues.",
+            "ar": "اضطراب استقلابي يسبب ارتفاع سكر الدم بسبب مشاكل الأنسولين."
+        },
+        "treatment": { 
+            "en": "Insulin therapy, oral medications, diet, and exercise.",
+            "ar": "العلاج بالأنسولين، الأدوية الفموية، النظام الغذائي، والتمارين الرياضية."
+        },
+        "specifications": { 
+            "en": "Types include Type 1 and Type 2. Can lead to complications like neuropathy.",
+            "ar": "تشمل الأنواع النوع الأول والثاني. يمكن أن يؤدي إلى مضاعفات مثل الاعتلال العصبي."
+        }
+    },
+    {
+        "id": 3,
+        "name": { "en": "Coronary Artery Disease", "ar": "مرض الشريان التاجي" },
+        "description": { 
+            "en": "Narrowing of coronary arteries reducing blood flow to the heart.",
+            "ar": "تضيق الشرايين التاجية مما يقلل من تدفق الدم إلى القلب."
+        },
+        "treatment": { 
+            "en": "Statins, angioplasty, lifestyle changes, and sometimes surgery.",
+            "ar": "الستاتينات، التوسيع بالبالون، تغييرات نمط الحياة، وأحيانًا الجراحة."
+        },
+        "specifications": { 
+            "en": "Risk factors include smoking, high cholesterol, and hypertension.",
+            "ar": "تشمل عوامل الخطر التدخين، ارتفاع الكوليسترول، وارتفاع ضغط الدم."
+        }
+    },
+    {
+        "id": 4,
+        "name": { "en": "Chronic Obstructive Pulmonary Disease", "ar": "مرض الانسداد الرئوي المزمن" },
+        "description": { 
+            "en": "A progressive lung disease causing breathing difficulty.",
+            "ar": "مرض رئوي تدريجي يسبب صعوبة في التنفس."
+        },
+        "treatment": { 
+            "en": "Bronchodilators, corticosteroids, and pulmonary rehabilitation.",
+            "ar": "موسعات الشعب الهوائية، الكورتيكوستيرويدات، وإعادة التأهيل الرئوي."
+        },
+        "specifications": { 
+            "en": "Often caused by smoking or long-term exposure to irritants.",
+            "ar": "غالبًا ما يسببه التدخين أو التعرض طويل الأمد للمهيجات."
+        }
+    },
+    {
+        "id": 5,
+        "name": { "en": "Rheumatoid Arthritis", "ar": "التهاب المفاصل الروماتويدي" },
+        "description": { 
+            "en": "An autoimmune disorder causing joint inflammation and pain.",
+            "ar": "اضطراب مناعي ذاتي يسبب التهاب المفاصل والألم."
+        },
+        "treatment": { 
+            "en": "DMARDs, anti-inflammatory drugs, and physical therapy.",
+            "ar": "أدوية مضادة للروماتيزم، مضادات الالتهاب، والعلاج الطبيعي."
+        },
+        "specifications": { 
+            "en": "Affects joints symmetrically, more common in women.",
+            "ar": "يؤثر على المفاصل بشكل متماثل، أكثر شيوعًا عند النساء."
+        }
+    },
+    {
+        "id": 6,
+        "name": { "en": "Osteoarthritis", "ar": "التهاب المفاصل التنكسي" },
+        "description": { 
+            "en": "Degenerative joint disease causing cartilage breakdown.",
+            "ar": "مرض مفصلي تنكسي يسبب انهيار الغضروف."
+        },
+        "treatment": { 
+            "en": "Pain relievers, physical therapy, and joint replacement in severe cases.",
+            "ar": "مسكنات الألم، العلاج الطبيعي، واستبدال المفصل في الحالات الشديدة."
+        },
+        "specifications": { 
+            "en": "Common in older adults, affects weight-bearing joints.",
+            "ar": "شائع عند كبار السن، يؤثر على المفاصل الحاملة للوزن."
+        }
+    },
+    {
+        "id": 7,
+        "name": { "en": "Gout", "ar": "النقرس" },
+        "description": { 
+            "en": "A form of arthritis caused by uric acid crystal buildup in joints.",
+            "ar": "نوع من التهاب المفاصل ناتج عن تراكم بلورات حمض اليوريك في المفاصل."
+        },
+        "treatment": { 
+            "en": "Colchicine, NSAIDs, and uric acid-lowering drugs.",
+            "ar": "الكولشيسين، مضادات الالتهاب غير الستيرويدية، وأدوية خفض حمض اليوريك."
+        },
+        "specifications": { 
+            "en": "Often affects the big toe, triggered by diet or alcohol.",
+            "ar": "غالبًا يؤثر على إصبع القدم الكبير، يُحفز بالنظام الغذائي أو الكحول."
+        }
+    },
+    {
+        "id": 8,
+        "name": { "en": "Lupus", "ar": "الذئبة" },
+        "description": { 
+            "en": "An autoimmune disease causing inflammation in multiple organs.",
+            "ar": "مرض مناعي ذاتي يسبب التهابًا في عدة أعضاء."
+        },
+        "treatment": { 
+            "en": "Immunosuppressants, corticosteroids, and antimalarials.",
+            "ar": "مثبطات المناعة، الكورتيكوستيرويدات، ومضادات الملاريا."
+        },
+        "specifications": { 
+            "en": "More common in women, can cause fatigue and rashes.",
+            "ar": "أكثر شيوعًا عند النساء، يمكن أن يسبب الإرهاق والطفح الجلدي."
+        }
+    },
+    {
+        "id": 9,
+        "name": { "en": "Multiple Sclerosis", "ar": "التصلب المتعدد" },
+        "description": { 
+            "en": "A disease where the immune system attacks the nervous system.",
+            "ar": "مرض يهاجم فيه الجهاز المناعي الجهاز العصبي."
+        },
+        "treatment": { 
+            "en": "Disease-modifying therapies, steroids, and physical therapy.",
+            "ar": "العلاجات المعدلة للمرض، الستيرويدات، والعلاج الطبيعي."
+        },
+        "specifications": { 
+            "en": "Causes numbness, weakness, and vision problems.",
+            "ar": "يسبب الخدر، الضعف، ومشاكل في الرؤية."
+        }
+    },
+    {
+        "id": 10,
+        "name": { "en": "Parkinson’s Disease", "ar": "مرض باركنسون" },
+        "description": { 
+            "en": "A neurodegenerative disorder affecting movement and coordination.",
+            "ar": "اضطراب تنكسي عصبي يؤثر على الحركة والتنسيق."
+        },
+        "treatment": { 
+            "en": "Levodopa, dopamine agonists, and physical therapy.",
+            "ar": "ليفودوبا، ناهضات الدوبامين، والعلاج الطبيعي."
+        },
+        "specifications": { 
+            "en": "Symptoms include tremors, stiffness, and slow movement.",
+            "ar": "تشمل الأعراض الرعشة، التيبس، وبطء الحركة."
+        }
+    },
+    {
+        "id": 11,
+        "name": { "en": "Alzheimer’s Disease", "ar": "مرض الزهايمر" },
+        "description": { 
+            "en": "A progressive brain disorder causing memory loss and cognitive decline.",
+            "ar": "اضطراب دماغي تدريجي يسبب فقدان الذاكرة والتدهور المعرفي."
+        },
+        "treatment": { 
+            "en": "Cholinesterase inhibitors, memantine, and supportive care.",
+            "ar": "مثبطات الكولينستريز، ميمانتين، والرعاية الداعمة."
+        },
+        "specifications": { 
+            "en": "Primarily affects older adults, worsens over time.",
+            "ar": "يؤثر بشكل رئيسي على كبار السن، ويزداد سوءًا مع الوقت."
+        }
+    },
+    {
+        "id": 12,
+        "name": { "en": "Epilepsy", "ar": "الصرع" },
+        "description": { 
+            "en": "A neurological disorder causing recurrent seizures.",
+            "ar": "اضطراب عصبي يسبب نوبات متكررة."
+        },
+        "treatment": { 
+            "en": "Antiepileptic drugs, surgery in resistant cases, and lifestyle adjustments.",
+            "ar": "الأدوية المضادة للصرع، الجراحة في الحالات المقاومة، وتعديلات نمط الحياة."
+        },
+        "specifications": { 
+            "en": "Triggers include stress, lack of sleep, and flashing lights.",
+            "ar": "تشمل المحفزات التوتر، قلة النوم، والأضواء الوامضة."
+        }
+    },
+    {
+        "id": 13,
+        "name": { "en": "Stroke", "ar": "السكتة الدماغية" },
+        "description": { 
+            "en": "Sudden interruption of blood flow to the brain causing cell damage.",
+            "ar": "انقطاع مفاجئ لتدفق الدم إلى الدماغ مما يسبب تلف الخلايا."
+        },
+        "treatment": { 
+            "en": "Thrombolytics, rehabilitation, and risk factor management.",
+            "ar": "مذيبات الجلطات، إعادة التأهيل، وإدارة عوامل الخطر."
+        },
+        "specifications": { 
+            "en": "Can cause paralysis, speech issues, and cognitive deficits.",
+            "ar": "يمكن أن يسبب الشلل، مشاكل في النطق، والعجز المعرفي."
+        }
+    },
+    {
+        "id": 14,
+        "name": { "en": "Chronic Kidney Disease", "ar": "مرض الكلى المزمن" },
+        "description": { 
+            "en": "Gradual loss of kidney function over time.",
+            "ar": "فقدان تدريجي لوظائف الكلى مع مرور الوقت."
+        },
+        "treatment": { 
+            "en": "Dialysis, kidney transplant, and managing underlying causes.",
+            "ar": "الديلزة، زراعة الكلى، وإدارة الأسباب الكامنة."
+        },
+        "specifications": { 
+            "en": "Caused by diabetes, hypertension, or genetic disorders.",
+            "ar": "يسببه السكري، ارتفاع ضغط الدم، أو الاضطرابات الوراثية."
+        }
+    },
+    {
+        "id": 15,
+        "name": { "en": "Cirrhosis", "ar": "تليف الكبد" },
+        "description": { 
+            "en": "Scarring of the liver due to chronic damage.",
+            "ar": "تندب الكبد بسبب الضرر المزمن."
+        },
+        "treatment": { 
+            "en": "Lifestyle changes, medications, and liver transplant in severe cases.",
+            "ar": "تغييرات نمط الحياة، الأدوية، وزراعة الكبد في الحالات الشديدة."
+        },
+        "specifications": { 
+            "en": "Caused by alcohol abuse, hepatitis, or fatty liver disease.",
+            "ar": "يسببه إدمان الكحول، التهاب الكبد، أو مرض الكبد الدهني."
+        }
+    },
+    {
+        "id": 16,
+        "name": { "en": "Hepatitis C", "ar": "التهاب الكبد الوبائي سي" },
+        "description": { 
+            "en": "A viral infection causing liver inflammation and damage.",
+            "ar": "عدوى فيروسية تسبب التهاب الكبد وتلفه."
+        },
+        "treatment": { 
+            "en": "Antiviral medications and supportive care.",
+            "ar": "الأدوية المضادة للفيروسات والرعاية الداعمة."
+        },
+        "specifications": { 
+            "en": "Spread through blood contact, can become chronic.",
+            "ar": "ينتشر من خلال الدم، يمكن أن يصبح مزمنًا."
+        }
+    },
+    {
+        "id": 17,
+        "name": { "en": "Crohn’s Disease", "ar": "مرض كرون" },
+        "description": { 
+            "en": "A chronic inflammatory bowel disease affecting the digestive tract.",
+            "ar": "مرض التهابي مزمن يصيب الجهاز الهضمي."
+        },
+        "treatment": { 
+            "en": "Anti-inflammatory drugs, immunosuppressants, and surgery.",
+            "ar": "الأدوية المضادة للالتهاب، مثبطات المناعة، والجراحة."
+        },
+        "specifications": { 
+            "en": "Causes abdominal pain, diarrhea, and weight loss.",
+            "ar": "يسبب ألم البطن، الإسهال، وفقدان الوزن."
+        }
+    },
+    {
+        "id": 18,
+        "name": { "en": "Ulcerative Colitis", "ar": "التهاب القولون التقرحي" },
+        "description": { 
+            "en": "A chronic disease causing inflammation and ulcers in the colon.",
+            "ar": "مرض مزمن يسبب التهابًا وتقرحات في القولون."
+        },
+        "treatment": { 
+            "en": "Aminosalicylates, corticosteroids, and surgery in severe cases.",
+            "ar": "الأمينوساليسيلات، الكورتيكوستيرويدات، والجراحة في الحالات الشديدة."
+        },
+        "specifications": { 
+            "en": "Symptoms include bloody diarrhea and abdominal pain.",
+            "ar": "تشمل الأعراض الإسهال الدموي وألم البطن."
+        }
+    },
+    {
+        "id": 19,
+        "name": { "en": "Celiac Disease", "ar": "مرض الداء البطني" },
+        "description": { 
+            "en": "An autoimmune disorder triggered by gluten consumption.",
+            "ar": "اضطراب مناعي ذاتي يُحفز بتناول الغلوتين."
+        },
+        "treatment": { 
+            "en": "Strict gluten-free diet and nutritional support.",
+            "ar": "نظام غذائي خالٍ من الغلوتين والدعم الغذائي."
+        },
+        "specifications": { 
+            "en": "Damages small intestine, causing malabsorption.",
+            "ar": "يؤدي إلى تلف الأمعاء الدقيقة، مما يسبب سوء الامتصاص."
+        }
+    },
+    {
+        "id": 20,
+        "name": { "en": "Irritable Bowel Syndrome", "ar": "متلازمة القولون العصبي" },
+        "description": { 
+            "en": "A functional disorder causing abdominal pain and bowel changes.",
+            "ar": "اضطراب وظيفي يسبب ألم البطن وتغيرات في الأمعاء."
+        },
+        "treatment": { 
+            "en": "Dietary changes, stress management, and medications.",
+            "ar": "تغييرات غذائية، إدارة التوتر، والأدوية."
+        },
+        "specifications": { 
+            "en": "Triggers include stress, certain foods, and hormonal changes.",
+            "ar": "تشمل المحفزات التوتر، بعض الأطعمة، والتغيرات الهرمونية."
+        }
+    },
+    {
+        "id": 21,
+        "name": { "en": "Gastritis", "ar": "التهاب المعدة" },
+        "description": { 
+            "en": "Inflammation of the stomach lining causing pain and nausea.",
+            "ar": "التهاب بطانة المعدة يسبب الألم والغثيان."
+        },
+        "treatment": { 
+            "en": "Antacids, proton pump inhibitors, and avoiding irritants.",
+            "ar": "مضادات الحموضة، مثبطات مضخة البروتون، وتجنب المهيجات."
+        },
+        "specifications": { 
+            "en": "Caused by H. pylori, alcohol, or NSAIDs.",
+            "ar": "يسببه بكتيريا الملوية البوابية، الكحول، أو مضادات الالتهاب غير الستيرويدية."
+        }
+    },
+    {
+        "id": 22,
+        "name": { "en": "Peptic Ulcer Disease", "ar": "مرض القرحة الهضمية" },
+        "description": { 
+            "en": "Sores in the stomach or duodenum causing pain and bleeding.",
+            "ar": "قروح في المعدة أو الاثني عشر تسبب الألم والنزيف."
+        },
+        "treatment": { 
+            "en": "Antibiotics for H. pylori, PPIs, and avoiding NSAIDs.",
+            "ar": "مضادات حيوية للملوية البوابية، مثبطات مضخة البروتون، وتجنب مضادات الالتهاب."
+        },
+        "specifications": { 
+            "en": "Can lead to complications like perforation or bleeding.",
+            "ar": "يمكن أن يؤدي إلى مضاعفات مثل الثقب أو النزيف."
+        }
+    },
+    {
+        "id": 23,
+        "name": { "en": "Pancreatitis", "ar": "التهاب البنكرياس" },
+        "description": { 
+            "en": "Inflammation of the pancreas causing severe abdominal pain.",
+            "ar": "التهاب البنكرياس يسبب ألم بطني شديد."
+        },
+        "treatment": { 
+            "en": "Fasting, IV fluids, and treating underlying causes.",
+            "ar": "الصيام، السوائل الوريدية، وعلاج الأسباب الكامنة."
+        },
+        "specifications": { 
+            "en": "Caused by gallstones, alcohol, or high triglycerides.",
+            "ar": "يسببه حصوات المرارة، الكحول، أو ارتفاع الدهون الثلاثية."
+        }
+    },
+    {
+        "id": 24,
+        "name": { "en": "Gallstones", "ar": "حصوات المرارة" },
+        "description": { 
+            "en": "Hardened deposits in the gallbladder causing pain and blockages.",
+            "ar": "رواسب متصلبة في المرارة تسبب الألم والانسداد."
+        },
+        "treatment": { 
+            "en": "Cholecystectomy, medications to dissolve stones, and dietary changes.",
+            "ar": "استئصال المرارة، أدوية لإذابة الحصوات، وتغييرات غذائية."
+        },
+        "specifications": { 
+            "en": "More common in women, associated with obesity and rapid weight loss.",
+            "ar": "أكثر شيوعًا عند النساء، مرتبط بالسمنة وفقدان الوزن السريع."
+        }
+    },
+    {
+        "id": 25,
+        "name": { "en": "Thyroid Cancer", "ar": "سرطان الغدة الدرقية" },
+        "description": { 
+            "en": "Malignant growth in the thyroid gland.",
+            "ar": "نمو خبيث في الغدة الدرقية."
+        },
+        "treatment": { 
+            "en": "Surgery, radioactive iodine, and hormone therapy.",
+            "ar": "الجراحة، اليود المشع، والعلاج الهرموني."
+        },
+        "specifications": { 
+            "en": "Often treatable with good prognosis if detected early.",
+            "ar": "غالبًا قابل للعلاج مع تشخيص جيد إذا تم اكتشافه مبكرًا."
+        }
+    },
+    {
+        "id": 26,
+        "name": { "en": "Hypothyroidism", "ar": "قصور الغدة الدرقية" },
+        "description": { 
+            "en": "Underactive thyroid causing fatigue and weight gain.",
+            "ar": "غدة درقية ناقصة النشاط تسبب الإرهاق وزيادة الوزن."
+        },
+        "treatment": { 
+            "en": "Levothyroxine replacement therapy and regular monitoring.",
+            "ar": "العلاج ببدائل الليفوثيروكسين والمراقبة المنتظمة."
+        },
+        "specifications": { 
+            "en": "Common in women, often autoimmune-related.",
+            "ar": "شائع عند النساء، غالبًا مرتبط بالمناعة الذاتية."
+        }
+    },
+    {
+        "id": 27,
+        "name": { "en": "Hyperthyroidism", "ar": "فرط نشاط الغدة الدرقية" },
+        "description": { 
+            "en": "Overactive thyroid causing weight loss and rapid heartbeat.",
+            "ar": "غدة درقية مفرطة النشاط تسبب فقدان الوزن وتسارع ضربات القلب."
+        },
+        "treatment": { 
+            "en": "Antithyroid drugs, radioactive iodine, or surgery.",
+            "ar": "أدوية مضادة للدرقية، اليود المشع، أو الجراحة."
+        },
+        "specifications": { 
+            "en": "Can lead to heart issues if untreated.",
+            "ar": "يمكن أن يؤدي إلى مشاكل قلبية إذا لم يُعالج."
+        }
+    },
+    {
+        "id": 28,
+        "name": { "en": "Cushing’s Syndrome", "ar": "متلازمة كوشينغ" },
+        "description": { 
+            "en": "Excess cortisol production causing weight gain and hypertension.",
+            "ar": "إفراز مفرط للكورتيزول يسبب زيادة الوزن وارتفاع ضغط الدم."
+        },
+        "treatment": { 
+            "en": "Surgery, medications to reduce cortisol, or radiation.",
+            "ar": "الجراحة، أدوية لتقليل الكورتيزول، أو الإشعاع."
+        },
+        "specifications": { 
+            "en": "Caused by adrenal tumors or prolonged steroid use.",
+            "ar": "يسببه أورام الغدة الكظرية أو استخدام الستيرويدات لفترات طويلة."
+        }
+    },
+    {
+        "id": 29,
+        "name": { "en": "Addison’s Disease", "ar": "مرض أديسون" },
+        "description": { 
+            "en": "Adrenal insufficiency causing fatigue and low blood pressure.",
+            "ar": "قصور الغدة الكظرية يسبب الإرهاق وانخفاض ضغط الدم."
+        },
+        "treatment": { 
+            "en": "Corticosteroid replacement therapy and stress management.",
+            "ar": "العلاج ببدائل الكورتيكوستيرويد وإدارة التوتر."
+        },
+        "specifications": { 
+            "en": "Autoimmune in origin, can be life-threatening if untreated.",
+            "ar": "مناعي ذاتي المنشأ، يمكن أن يكون مهددًا للحياة إذا لم يُعالج."
+        }
+    },
+    {
+        "id": 30,
+        "name": { "en": "Polycystic Ovary Syndrome", "ar": "متلازمة تكيس المبايض" },
+        "description": { 
+            "en": "Hormonal disorder causing irregular periods and infertility.",
+            "ar": "اضطراب هرموني يسبب عدم انتظام الدورة الشهرية والعقم."
+        },
+        "treatment": { 
+            "en": "Hormonal contraceptives, metformin, and lifestyle changes.",
+            "ar": "موانع الحمل الهرمونية، الميتفورمين، وتغييرات نمط الحياة."
+        },
+        "specifications": { 
+            "en": "Associated with insulin resistance and obesity.",
+            "ar": "مرتبط بمقاومة الأنسولين والسمنة."
+        }
+    },
+    {
+        "id": 31,
+        "name": { "en": "Endometriosis", "ar": "بطانة الرحم المهاجرة" },
+        "description": { 
+            "en": "Tissue similar to the uterine lining grows outside the uterus.",
+            "ar": "نسيج مشابه لبطانة الرحم ينمو خارج الرحم."
+        },
+        "treatment": { 
+            "en": "Pain relievers, hormonal therapy, or surgery.",
+            "ar": "مسكنات الألم، العلاج الهرموني، أو الجراحة."
+        },
+        "specifications": { 
+            "en": "Causes pelvic pain and infertility, common in women of reproductive age.",
+            "ar": "يسبب ألم الحوض والعقم، شائع عند النساء في سن الإنجاب."
+        }
+    },
+    {
+        "id": 32,
+        "name": { "en": "Breast Cancer", "ar": "سرطان الثدي" },
+        "description": { 
+            "en": "Malignant tumor in breast tissue.",
+            "ar": "ورم خبيث في نسيج الثدي."
+        },
+        "treatment": { 
+            "en": "Surgery, chemotherapy, radiation, and hormonal therapy.",
+            "ar": "الجراحة، العلاج الكيميائي، الإشعاع، والعلاج الهرموني."
+        },
+        "specifications": { 
+            "en": "More common in women, early detection improves outcomes.",
+            "ar": "أكثر شيوعًا عند النساء، الكشف المبكر يحسن النتائج."
+        }
+    },
+    {
+        "id": 33,
+        "name": { "en": "Prostate Cancer", "ar": "سرطان البروستات" },
+        "description": { 
+            "en": "Malignant growth in the prostate gland.",
+            "ar": "نمو خبيث في غدة البروستات."
+        },
+        "treatment": { 
+            "en": "Surgery, radiation, and hormone therapy.",
+            "ar": "الجراحة، الإشعاع، والعلاج الهرموني."
+        },
+        "specifications": { 
+            "en": "Common in older men, often slow-growing.",
+            "ar": "شائع عند الرجال الأكبر سنًا، غالبًا بطيء النمو."
+        }
+    },
+    {
+        "id": 34,
+        "name": { "en": "Lung Cancer", "ar": "سرطان الرئة" },
+        "description": { 
+            "en": "Malignant tumors in the lungs, often linked to smoking.",
+            "ar": "أورام خبيثة في الرئتين، غالبًا مرتبطة بالتدخين."
+        },
+        "treatment": { 
+            "en": "Surgery, chemotherapy, radiation, and targeted therapies.",
+            "ar": "الجراحة، العلاج الكيميائي، الإشعاع، والعلاجات المستهدفة."
+        },
+        "specifications": { 
+            "en": "Leading cause of cancer deaths, early detection is critical.",
+            "ar": "السبب الرئيسي لوفيات السرطان، الكشف المبكر حاسم."
+        }
+    },
+    {
+        "id": 35,
+        "name": { "en": "Colorectal Cancer", "ar": "سرطان القولون والمستقيم" },
+        "description": { 
+            "en": "Cancer of the colon or rectum.",
+            "ar": "سرطان القولون أو المستقيم."
+        },
+        "treatment": { 
+            "en": "Surgery, chemotherapy, and radiation therapy.",
+            "ar": "الجراحة، العلاج الكيميائي، والعلاج الإشعاعي."
+        },
+        "specifications": { 
+            "en": "Risk increases with age, family history, and poor diet.",
+            "ar": "يزداد المخاطر مع التقدم في العمر، التاريخ العائلي، والنظام الغذائي السيئ."
+        }
+    },
+    {
+        "id": 36,
+        "name": { "en": "Leukemia", "ar": "سرطان الدم" },
+        "description": { 
+            "en": "Cancer of blood-forming tissues, including bone marrow.",
+            "ar": "سرطان الأنسجة المكونة للدم، بما في ذلك نخاع العظم."
+        },
+        "treatment": { 
+            "en": "Chemotherapy, targeted therapy, and stem cell transplant.",
+            "ar": "العلاج الكيميائي، العلاج المستهدف، وزراعة الخلايا الجذعية."
+        },
+        "specifications": { 
+            "en": "Types include acute and chronic, affects all ages.",
+            "ar": "تشمل الأنواع الحادة والمزمنة، تؤثر على جميع الأعمار."
+        }
+    },
+    {
+        "id": 37,
+        "name": { "en": "Lymphoma", "ar": "سرطان الغدد الليمفاوية" },
+        "description": { 
+            "en": "Cancer of the lymphatic system.",
+            "ar": "سرطان الجهاز الليمفاوي."
+        },
+        "treatment": { 
+            "en": "Chemotherapy, radiation, and immunotherapy.",
+            "ar": "العلاج الكيميائي، الإشعاع، والعلاج المناعي."
+        },
+        "specifications": { 
+            "en": "Includes Hodgkin and non-Hodgkin types.",
+            "ar": "يشمل أنواع هودجكين وغير هودجكين."
+        }
+    },
+    {
+        "id": 38,
+        "name": { "en": "Melanoma", "ar": "سرطان الجلد الميلانيني" },
+        "description": { 
+            "en": "A type of skin cancer originating in melanocytes.",
+            "ar": "نوع من سرطان الجلد ينشأ في الخلايا الصباغية."
+        },
+        "treatment": { 
+            "en": "Surgery, immunotherapy, and targeted therapy.",
+            "ar": "الجراحة، العلاج المناعي، والعلاج المستهدف."
+        },
+        "specifications": { 
+            "en": "Linked to UV exposure, can metastasize.",
+            "ar": "مرتبط بالتعرض للأشعة فوق البنفسجية، يمكن أن ينتشر."
+        }
+    },
+    {
+        "id": 39,
+        "name": { "en": "Basal Cell Carcinoma", "ar": "سرطان الخلايا القاعدية" },
+        "description": { 
+            "en": "A common skin cancer arising from basal cells.",
+            "ar": "سرطان جلدي شائع ينشأ من الخلايا القاعدية."
+        },
+        "treatment": { 
+            "en": "Surgical removal, cryotherapy, or topical medications.",
+            "ar": "الإزالة الجراحية، العلاج بالتبريد، أو الأدوية الموضعية."
+        },
+        "specifications": { 
+            "en": "Rarely metastasizes, linked to sun exposure.",
+            "ar": "نادراً ما ينتشر، مرتبط بالتعرض للشمس."
+        }
+    },
+    {
+        "id": 40,
+        "name": { "en": "Squamous Cell Carcinoma", "ar": "سرطان الخلايا الحرشفية" },
+        "description": { 
+            "en": "Skin cancer affecting squamous cells, often on sun-exposed areas.",
+            "ar": "سرطان الجلد يؤثر على الخلايا الحرشفية، غالبًا في المناطق المعرضة للشمس."
+        },
+        "treatment": { 
+            "en": "Surgical excision, radiation, or topical treatments.",
+            "ar": "الاستئصال الجراحي، الإشعاع، أو العلاجات الموضعية."
+        },
+        "specifications": { 
+            "en": "Can spread if untreated, linked to UV radiation.",
+            "ar": "يمكن أن ينتشر إذا لم يُعالج، مرتبط بالأشعة فوق البنفسجية."
+        }
+    },
+    {
+        "id": 41,
+        "name": { "en": "Chronic Fatigue Syndrome", "ar": "متلازمة الإرهاق المزمن" },
+        "description": { 
+            "en": "Persistent fatigue not relieved by rest, affecting daily life.",
+            "ar": "إرهاق مستمر لا يخف بالراحة، يؤثر على الحياة اليومية."
+        },
+        "treatment": { 
+            "en": "Cognitive behavioral therapy, graded exercise, and symptom management.",
+            "ar": "العلاج السلوكي المعرفي، التمارين التدريجية، وإدارة الأعراض."
+        },
+        "specifications": { 
+            "en": "Cause unknown, often follows viral infections.",
+            "ar": "السبب غير معروف، غالبًا يتبع العدوى الفيروسية."
+        }
+    },
+    {
+        "id": 42,
+        "name": { "en": "Fibromyalgia", "ar": "الألم العضلي الليفي" },
+        "description": { 
+            "en": "Chronic pain and fatigue with tender points on the body.",
+            "ar": "ألم مزمن وإرهاق مع نقاط حساسة على الجسم."
+        },
+        "treatment": { 
+            "en": "Pain relievers, antidepressants, and physical therapy.",
+            "ar": "مسكنات الألم، مضادات الاكتئاب، والعلاج الطبيعي."
+        },
+        "specifications": { 
+            "en": "More common in women, associated with stress and trauma.",
+            "ar": "أكثر شيوعًا عند النساء، مرتبط بالتوتر والصدمات."
+        }
+    },
+    {
+        "id": 43,
+        "name": { "en": "Psoriasis", "ar": "الصدفية" },
+        "description": { 
+            "en": "A chronic autoimmune condition causing scaly skin patches.",
+            "ar": "حالة مناعية ذاتية مزمنة تسبب بقع جلدية متقشرة."
+        },
+        "treatment": { 
+            "en": "Topical steroids, phototherapy, and biologics.",
+            "ar": "الستيرويدات الموضعية، العلاج بالضوء، والبيولوجيات."
+        },
+        "specifications": { 
+            "en": "Can affect joints, triggered by stress or infections.",
+            "ar": "يمكن أن تؤثر على المفاصل، يُحفز بالتوتر أو العدوى."
+        }
+    },
+    {
+        "id": 44,
+        "name": { "en": "Eczema", "ar": "الإكزيما" },
+        "description": { 
+            "en": "Chronic skin condition causing itchy, inflamed patches.",
+            "ar": "حالة جلدية مزمنة تسبب بقعًا مثيرة للحكة وملتهبة."
+        },
+        "treatment": { 
+            "en": "Moisturizers, topical steroids, and avoiding triggers.",
+            "ar": "المرطبات، الستيرويدات الموضعية، وتجنب المحفزات."
+        },
+        "specifications": { 
+            "en": "Common in children, linked to allergies and asthma.",
+            "ar": "شائع عند الأطفال، مرتبط بالحساسية والربو."
+        }
+    },
+    {
+        "id": 45,
+        "name": { "en": "Rosacea", "ar": "الوردية" },
+        "description": { 
+            "en": "Chronic facial skin condition causing redness and bumps.",
+            "ar": "حالة جلدية مزمنة للوجه تسبب الاحمرار والنتوءات."
+        },
+        "treatment": { 
+            "en": "Topical medications, antibiotics, and laser therapy.",
+            "ar": "الأدوية الموضعية، المضادات الحيوية، والعلاج بالليزر."
+        },
+        "specifications": { 
+            "en": "Triggers include sunlight, spicy foods, and alcohol.",
+            "ar": "تشمل المحفزات ضوء الشمس، الأطعمة الحارة، والكحول."
+        }
+    },
+    {
+        "id": 46,
+        "name": { "en": "Vitiligo", "ar": "البهاق" },
+        "description": { 
+            "en": "Loss of skin pigment causing white patches.",
+            "ar": "فقدان صبغة الجلد مما يسبب بقعًا بيضاء."
+        },
+        "treatment": { 
+            "en": "Topical steroids, phototherapy, and cosmetic cover-ups.",
+            "ar": "الستيرويدات الموضعية، العلاج بالضوء، ومستحضرات التجميل."
+        },
+        "specifications": { 
+            "en": "Autoimmune-related, can affect any skin area.",
+            "ar": "مرتبط بالمناعة الذاتية، يمكن أن يؤثر على أي منطقة جلدية."
+        }
+    },
+    {
+        "id": 47,
+        "name": { "en": "Anemia", "ar": "فقر الدم" },
+        "description": { 
+            "en": "Low red blood cell count causing fatigue and weakness.",
+            "ar": "انخفاض عدد خلايا الدم الحمراء مما يسبب الإرهاق والضعف."
+        },
+        "treatment": { 
+            "en": "Iron supplements, vitamin B12, or blood transfusions.",
+            "ar": "مكملات الحديد، فيتامين ب12، أو نقل الدم."
+        },
+        "specifications": { 
+            "en": "Causes include iron deficiency, blood loss, or chronic disease.",
+            "ar": "تشمل الأسباب نقص الحديد، فقدان الدم، أو الأمراض المزمنة."
+        }
+    },
+    {
+        "id": 48,
+        "name": { "en": "Sickle Cell Disease", "ar": "مرض الخلايا المنجلية" },
+        "description": { 
+            "en": "Genetic disorder causing abnormal red blood cells and pain.",
+            "ar": "اضطراب وراثي يسبب خلايا دم حمراء غير طبيعية وألم."
+        },
+        "treatment": { 
+            "en": "Pain management, hydroxyurea, and blood transfusions.",
+            "ar": "إدارة الألم، هيدروكسي يوريا، ونقل الدم."
+        },
+        "specifications": { 
+            "en": "Common in African and Mediterranean populations.",
+            "ar": "شائع في السكان الأفارقة والمتوسطيين."
+        }
+    },
+    {
+        "id": 49,
+        "name": { "en": "Thalassemia", "ar": "الثلاسيميا" },
+        "description": { 
+            "en": "Inherited blood disorder causing reduced hemoglobin production.",
+            "ar": "اضطراب دم وراثي يسبب انخفاض إنتاج الهيموغلوبين."
+        },
+        "treatment": { 
+            "en": "Blood transfusions, chelation therapy, and folate supplements.",
+            "ar": "نقل الدم، العلاج بالكلابة، ومكملات الفولات."
+        },
+        "specifications": { 
+            "en": "Common in Mediterranean, Asian, and African populations.",
+            "ar": "شائع في سكان البحر المتوسط، آسيا، وأفريقيا."
+        }
+    },
+    {
+        "id": 50,
+        "name": { "en": "Hemophilia", "ar": "الهيموفيليا" },
+        "description": { 
+            "en": "Genetic disorder impairing blood clotting, causing bleeding.",
+            "ar": "اضطراب وراثي يضعف تخثر الدم، مما يسبب النزيف."
+        },
+        "treatment": { 
+            "en": "Clotting factor replacement and preventive care.",
+            "ar": "بدائل عوامل التخثر والرعاية الوقائية."
+        },
+        "specifications": { 
+            "en": "More common in males, can cause joint damage.",
+            "ar": "أكثر شيوعًا عند الذكور، يمكن أن يسبب تلف المفاصل."
+        }
+    },
+    {
+        "id": 51,
+        "name": { "en": "Deep Vein Thrombosis", "ar": "تجلط الأوردة العميقة" },
+        "description": { 
+            "en": "Blood clot in a deep vein, usually in the leg.",
+            "ar": "جلطة دموية في وريد عميق، عادة في الساق."
+        },
+        "treatment": { 
+            "en": "Anticoagulants, compression stockings, and lifestyle changes.",
+            "ar": "مضادات التخثر، الجوارب الضاغطة، وتغييرات نمط الحياة."
+        },
+        "specifications": { 
+            "en": "Risk factors include immobility and surgery.",
+            "ar": "تشمل عوامل الخطر عدم الحركة والجراحة."
+        }
+    },
+    {
+        "id": 52,
+        "name": { "en": "Pulmonary Embolism", "ar": "الانسداد الرئوي" },
+        "description": { 
+            "en": "Blockage of a lung artery, often by a blood clot.",
+            "ar": "انسداد شريان رئوي، غالبًا بجلطة دموية."
+        },
+        "treatment": { 
+            "en": "Anticoagulants, thrombolytics, and oxygen therapy.",
+            "ar": "مضادات التخثر، مذيبات الجلطات، والعلاج بالأكسجين."
+        },
+        "specifications": { 
+            "en": "Can be life-threatening, often follows DVT.",
+            "ar": "يمكن أن يكون مهددًا للحياة، غالبًا يتبع تجلط الأوردة العميقة."
+        }
+    },
+    {
+        "id": 53,
+        "name": { "en": "Atherosclerosis", "ar": "تصلب الشرايين" },
+        "description": { 
+            "en": "Buildup of plaques in arteries, narrowing blood flow.",
+            "ar": "تراكم اللويحات في الشرايين، مما يضيق تدفق الدم."
+        },
+        "treatment": { 
+            "en": "Statins, lifestyle changes, and surgical interventions.",
+            "ar": "الستاتينات، تغييرات نمط الحياة، والتدخلات الجراحية."
+        },
+        "specifications": { 
+            "en": "Risk factors include high cholesterol and smoking.",
+            "ar": "تشمل عوامل الخطر ارتفاع الكوليسترول والتدخين."
+        }
+    },
+    {
+        "id": 54,
+        "name": { "en": "Heart Failure", "ar": "فشل القلب" },
+        "description": { 
+            "en": "Heart’s inability to pump blood effectively.",
+            "ar": "عدم قدرة القلب على ضخ الدم بفعالية."
+        },
+        "treatment": { 
+            "en": "Diuretics, ACE inhibitors, and lifestyle changes.",
+            "ar": "مدرات البول، مثبطات الإنزيم المحول، وتغييرات نمط الحياة."
+        },
+        "specifications": { 
+            "en": "Symptoms include shortness of breath and swelling.",
+            "ar": "تشمل الأعراض ضيق التنفس والتورم."
+        }
+    },
+    {
+        "id": 55,
+        "name": { "en": "Arrhythmia", "ar": "اضطراب نظم القلب" },
+        "description": { 
+            "en": "Irregular heart rhythm affecting heart function.",
+            "ar": "نظم قلب غير منتظم يؤثر على وظيفة القلب."
+        },
+        "treatment": { 
+            "en": "Antiarrhythmic drugs, cardioversion, or pacemaker.",
+            "ar": "أدوية مضادة لاضطراب النظم، الصدمة الكهربائية، أو جهاز تنظيم ضربات القلب."
+        },
+        "specifications": { 
+            "en": "Can range from benign to life-threatening.",
+            "ar": "يمكن أن تتراوح من حميدة إلى مهددة للحياة."
+        }
+    },
+    {
+        "id": 56,
+        "name": { "en": "Atrial Fibrillation", "ar": "الرجفان الأذيني" },
+        "description": { 
+            "en": "Rapid, irregular beating of the heart’s atria.",
+            "ar": "نبض سريع وغير منتظم في الأذينات القلبية."
+        },
+        "treatment": { 
+            "en": "Anticoagulants, beta-blockers, and cardioversion.",
+            "ar": "مضادات التخثر، حاصرات بيتا، والصدمة الكهربائية."
+        },
+        "specifications": { 
+            "en": "Increases stroke risk, common in older adults.",
+            "ar": "يزيد من مخاطر السكتة الدماغية، شائع عند كبار السن."
+        }
+    },
+    {
+        "id": 57,
+        "name": { "en": "Myocarditis", "ar": "التهاب عضلة القلب" },
+        "description": { 
+            "en": "Inflammation of the heart muscle reducing its function.",
+            "ar": "التهاب عضلة القلب يقلل من وظيفتها."
+        },
+        "treatment": { 
+            "en": "Treating underlying cause, medications, and rest.",
+            "ar": "علاج السبب الكامن، الأدوية، والراحة."
+        },
+        "specifications": { 
+            "en": "Often viral, can lead to heart failure.",
+            "ar": "غالبًا فيروسي، يمكن أن يؤدي إلى فشل القلب."
+        }
+    },
+    {
+        "id": 58,
+        "name": { "en": "Pericarditis", "ar": "التهاب التامور" },
+        "description": { 
+            "en": "Inflammation of the sac surrounding the heart.",
+            "ar": "التهاب الكيس المحيط بالقلب."
+        },
+        "treatment": { 
+            "en": "Anti-inflammatory drugs, colchicine, and rest.",
+            "ar": "الأدوية المضادة للالتهاب، الكولشيسين، والراحة."
+        },
+        "specifications": { 
+            "en": "Causes chest pain, often follows infections.",
+            "ar": "يسبب ألم الصدر، غالبًا يتبع العدوى."
+        }
+    },
+    {
+        "id": 59,
+        "name": { "en": "Aortic Aneurysm", "ar": "تمدد الأوعية الدموية الأبهري" },
+        "description": { 
+            "en": "Bulging of the aorta wall, risking rupture.",
+            "ar": "انتفاخ جدار الأبهر، مما يعرضه للتمزق."
+        },
+        "treatment": { 
+            "en": "Surgery, blood pressure control, and monitoring.",
+            "ar": "الجراحة، التحكم في ضغط الدم، والمراقبة."
+        },
+        "specifications": { 
+            "en": "Risk factors include hypertension and smoking.",
+            "ar": "تشمل عوامل الخطر ارتفاع ضغط الدم والتدخين."
+        }
+    },
+    {
+        "id": 60,
+        "name": { "en": "Peripheral Artery Disease", "ar": "مرض الشرايين الطرفية" },
+        "description": { 
+            "en": "Narrowing of peripheral arteries reducing blood flow.",
+            "ar": "تضيق الشرايين الطرفية يقلل من تدفق الدم."
+        },
+        "treatment": { 
+            "en": "Statins, exercise, and angioplasty in severe cases.",
+            "ar": "الستاتينات، التمارين، والتوسيع بالبالون في الحالات الشديدة."
+        },
+        "specifications": { 
+            "en": "Causes leg pain, linked to atherosclerosis.",
+            "ar": "يسبب ألم الساق، مرتبط بتصلب الشرايين."
+        }
+    },
+    {
+        "id": 61,
+        "name": { "en": "Chronic Sinusitis", "ar": "التهاب الجيوب الأنفية المزمن" },
+        "description": { 
+            "en": "Persistent inflammation of the sinuses causing congestion.",
+            "ar": "التهاب مستمر في الجيوب الأنفية يسبب الاحتقان."
+        },
+        "treatment": { 
+            "en": "Nasal sprays, antibiotics, and surgery in severe cases.",
+            "ar": "بخاخات الأنف، المضادات الحيوية، والجراحة في الحالات الشديدة."
+        },
+        "specifications": { 
+            "en": "Can be caused by allergies or infections.",
+            "ar": "يمكن أن يسببه الحساسية أو العدوى."
+        }
+    },
+    {
+        "id": 62,
+        "name": { "en": "Allergic Rhinitis", "ar": "التهاب الأنف التحسسي" },
+        "description": { 
+            "en": "Nasal inflammation due to allergen exposure.",
+            "ar": "التهاب الأنف بسبب التعرض لمسببات الحساسية."
+        },
+        "treatment": { 
+            "en": "Antihistamines, nasal steroids, and allergen avoidance.",
+            "ar": "مضادات الهيستامين، الستيرويدات الأنفية، وتجنب المواد المسببة للحساسية."
+        },
+        "specifications": { 
+            "en": "Triggers include pollen, dust, and pet dander.",
+            "ar": "تشمل المحفزات حبوب اللقاح، الغبار، ووبر الحيوانات."
+        }
+    },
+    {
+        "id": 63,
+        "name": { "en": "Tonsillitis", "ar": "التهاب اللوزتين" },
+        "description": { 
+            "en": "Inflammation of the tonsils causing sore throat and fever.",
+            "ar": "التهاب اللوزتين يسبب التهاب الحلق والحمى."
+        },
+        "treatment": { 
+            "en": "Antibiotics for bacterial causes, or tonsillectomy.",
+            "ar": "المضادات الحيوية للأسباب البكتيرية، أو استئصال اللوزتين."
+        },
+        "specifications": { 
+            "en": "Common in children, often bacterial or viral.",
+            "ar": "شائع عند الأطفال، غالبًا بكتيري أو فيروسي."
+        }
+    },
+    {
+        "id": 64,
+        "name": { "en": "Otitis Media", "ar": "التهاب الأذن الوسطى" },
+        "description": { 
+            "en": "Infection or inflammation of the middle ear.",
+            "ar": "عدوى أو التهاب في الأذن الوسطى."
+        },
+        "treatment": { 
+            "en": "Antibiotics, pain relievers, or ear tube surgery.",
+            "ar": "المضادات الحيوية، مسكنات الألم، أو جراحة أنبوب الأذن."
+        },
+        "specifications": { 
+            "en": "Common in children, often follows colds.",
+            "ar": "شائع عند الأطفال، غالبًا يتبع نزلات البرد."
+        }
+    },
+    {
+        "id": 65,
+        "name": { "en": "Glaucoma", "ar": "الجلوكوما" },
+        "description": { 
+            "en": "Increased eye pressure damaging the optic nerve.",
+            "ar": "زيادة ضغط العين مما يؤدي إلى تلف العصب البصري."
+        },
+        "treatment": { 
+            "en": "Eye drops, laser treatment, or surgery.",
+            "ar": "قطرات العين، العلاج بالليزر، أو الجراحة."
+        },
+        "specifications": { 
+            "en": "Can lead to blindness if untreated, common in older adults.",
+            "ar": "يمكن أن يؤدي إلى العمى إذا لم يُعالج، شائع عند كبار السن."
+        }
+    },
+    {
+        "id": 66,
+        "name": { "en": "Cataracts", "ar": "إعتام عدسة العين" },
+        "description": { 
+            "en": "Clouding of the eye’s lens causing vision impairment.",
+            "ar": "تعتيم عدسة العين يسبب ضعف البصر."
+        },
+        "treatment": { 
+            "en": "Surgical lens replacement and corrective glasses.",
+            "ar": "استبدال العدسة جراحيًا والنظارات التصحيحية."
+        },
+        "specifications": { 
+            "en": "Common in aging populations, can be congenital.",
+            "ar": "شائع في السكان المسنين، يمكن أن يكون خلقيًا."
+        }
+    },
+    {
+        "id": 67,
+        "name": { "en": "Macular Degeneration", "ar": "التنكس البقعي" },
+        "description": { 
+            "en": "Deterioration of the retina’s central area, impairing vision.",
+            "ar": "تدهور المنطقة المركزية للشبكية، مما يضعف الرؤية."
+        },
+        "treatment": { 
+            "en": "Anti-VEGF injections, laser therapy, and supplements.",
+            "ar": "حقن مضادة لعامل نمو الأوعية، العلاج بالليزر، والمكملات."
+        },
+        "specifications": { 
+            "en": "Age-related, affects central vision.",
+            "ar": "مرتبط بالعمر، يؤثر على الرؤية المركزية."
+        }
+    },
+    {
+        "id": 68,
+        "name": { "en": "Retinal Detachment", "ar": "انفصال الشبكية" },
+        "description": { 
+            "en": "Separation of the retina from its supporting tissue.",
+            "ar": "انفصال الشبكية عن النسيج الداعم لها."
+        },
+        "treatment": { 
+            "en": "Surgery, laser therapy, or cryotherapy.",
+            "ar": "الجراحة، العلاج بالليزر، أو العلاج بالتبريد."
+        },
+        "specifications": { 
+            "en": "Causes sudden vision loss, requires urgent treatment.",
+            "ar": "يسبب فقدان الرؤية المفاجئ، يتطلب علاجًا عاجلاً."
+        }
+    },
+    {
+        "id": 69,
+        "name": { "en": "Conjunctivitis", "ar": "التهاب الملتحمة" },
+        "description": { 
+            "en": "Inflammation of the eye’s conjunctiva causing redness.",
+            "ar": "التهاب ملتحمة العين يسبب الاحمرار."
+        },
+        "treatment": { 
+            "en": "Antibiotics for bacterial causes, or antihistamines for allergies.",
+            "ar": "المضادات الحيوية للأسباب البكتيرية، أو مضادات الهيستامين للحساسية."
+        },
+        "specifications": { 
+            "en": "Can be viral, bacterial, or allergic.",
+            "ar": "يمكن أن يكون فيروسيًا، بكتيريًا، أو تحسسيًا."
+        }
+    },
+    {
+        "id": 70,
+        "name": { "en": "Uveitis", "ar": "التهاب القزحية" },
+        "description": { 
+            "en": "Inflammation of the uvea, causing eye pain and vision issues.",
+            "ar": "التهاب القزحية، يسبب ألم العين ومشاكل الرؤية."
+        },
+        "treatment": { 
+            "en": "Corticosteroids, immunosuppressive drugs, and treating underlying causes.",
+            "ar": "الكورتيكوستيرويدات، الأدوية المثبطة للمناعة، وعلاج الأسباب الكامنة."
+        },
+        "specifications": { 
+            "en": "Can be autoimmune or infection-related.",
+            "ar": "يمكن أن يكون مناعيًا ذاتيًا أو مرتبطًا بالعدوى."
+        }
+    },
+    {
+        "id": 71,
+        "name": { "en": "Migraine", "ar": "الصداع النصفي" },
+        "description": { 
+            "en": "Recurrent headaches with nausea and light sensitivity.",
+            "ar": "صداع متكرر مع غثيان وحساسية للضوء."
+        },
+        "treatment": { 
+            "en": "Triptans, pain relievers, and preventive medications.",
+            "ar": "التريبتان، مسكنات الألم، والأدوية الوقائية."
+        },
+        "specifications": { 
+            "en": "Triggers include stress, foods, and hormonal changes.",
+            "ar": "تشمل المحفزات التوتر، الأطعمة، والتغيرات الهرمونية."
+        }
+    },
+    {
+        "id": 72,
+        "name": { "en": "Cluster Headaches", "ar": "الصداع العنقودي" },
+        "description": { 
+            "en": "Severe, one-sided headaches occurring in clusters.",
+            "ar": "صداع شديد أحادي الجانب يحدث على شكل نوبات."
+        },
+        "treatment": { 
+            "en": "Oxygen therapy, triptans, and preventive drugs.",
+            "ar": "العلاج بالأكسجين، التريبتان، والأدوية الوقائية."
+        },
+        "specifications": { 
+            "en": "More common in men, often at night.",
+            "ar": "أكثر شيوعًا عند الرجال، غالبًا ليلاً."
+        }
+    },
+    {
+        "id": 73,
+        "name": { "en": "Tension Headaches", "ar": "صداع التوتر" },
+        "description": { 
+            "en": "Mild to moderate headaches caused by muscle tension.",
+            "ar": "صداع خفيف إلى متوسط ناتج عن توتر العضلات."
+        },
+        "treatment": { 
+            "en": "Pain relievers, stress management, and massage.",
+            "ar": "مسكنات الألم، إدارة التوتر، والتدليك."
+        },
+        "specifications": { 
+            "en": "Common, triggered by stress or poor posture.",
+            "ar": "شائع، يُحفز بالتوتر أو الوضعية السيئة."
+        }
+    },
+    {
+        "id": 74,
+        "name": { "en": "Trigeminal Neuralgia", "ar": "ألم العصب الثلاثي" },
+        "description": { 
+            "en": "Severe facial pain due to trigeminal nerve irritation.",
+            "ar": "ألم شديد في الوجه بسبب تهيج العصب الثلاثي."
+        },
+        "treatment": { 
+            "en": "Anticonvulsants, nerve blocks, or surgery.",
+            "ar": "مضادات الاختلاج، حصار الأعصاب، أو الجراحة."
+        },
+        "specifications": { 
+            "en": "Causes sharp, electric-shock-like pain.",
+            "ar": "يسبب ألمًا حادًا يشبه الصدمة الكهربائية."
+        }
+    },
+    {
+        "id": 75,
+        "name": { "en": "Sciatica", "ar": "عرق النسا" },
+        "description": { 
+            "en": "Pain radiating along the sciatic nerve, from back to leg.",
+            "ar": "ألم ينتشر على طول العصب الوركي، من الظهر إلى الساق."
+        },
+        "treatment": { 
+            "en": "Physical therapy, pain relievers, and surgery in severe cases.",
+            "ar": "العلاج الطبيعي، مسكنات الألم، والجراحة في الحالات الشديدة."
+        },
+        "specifications": { 
+            "en": "Caused by herniated disc or spinal stenosis.",
+            "ar": "يسببه انزلاق غضروفي أو تضيق العمود الفقري."
+        }
+    },
+    {
+        "id": 76,
+        "name": { "en": "Carpal Tunnel Syndrome", "ar": "متلازمة النفق الرسغي" },
+        "description": { 
+            "en": "Compression of the median nerve causing hand pain and numbness.",
+            "ar": "ضغط على العصب المتوسط يسبب ألم اليد والخدر."
+        },
+        "treatment": { 
+            "en": "Wrist splints, corticosteroids, or surgery.",
+            "ar": "جبائر المعصم، الكورتيكوستيرويدات، أو الجراحة."
+        },
+        "specifications": { 
+            "en": "Common in repetitive hand movements, more in women.",
+            "ar": "شائع في الحركات اليدوية المتكررة، أكثر عند النساء."
+        }
+    },
+    {
+        "id": 77,
+        "name": { "en": "Tendonitis", "ar": "التهاب الأوتار" },
+        "description": { 
+            "en": "Inflammation of a tendon causing pain and stiffness.",
+            "ar": "التهاب وتر يسبب الألم والتيبس."
+        },
+        "treatment": { 
+            "en": "Rest, ice, physical therapy, and anti-inflammatory drugs.",
+            "ar": "الراحة، الثلج، العلاج الطبيعي، ومضادات الالتهاب."
+        },
+        "specifications": { 
+            "en": "Common in athletes, affects joints like the elbow or shoulder.",
+            "ar": "شائع عند الرياضيين، يؤثر على المفاصل مثل الكوع أو الكتف."
+        }
+    },
+    {
+        "id": 78,
+        "name": { "en": "Bursitis", "ar": "التهاب الجراب" },
+        "description": { 
+            "en": "Inflammation of the bursa causing joint pain and swelling.",
+            "ar": "التهاب الجراب يسبب ألم المفاصل والتورم."
+        },
+        "treatment": { 
+            "en": "Rest, ice, corticosteroids, and physical therapy.",
+            "ar": "الراحة، الثلج، الكورتيكوستيرويدات، والعلاج الطبيعي."
+        },
+        "specifications": { 
+            "en": "Common in shoulder, hip, and knee, often from overuse.",
+            "ar": "شائع في الكتف، الورك، والركبة، غالبًا من الإفراط في الاستخدام."
+        }
+    },
+    {
+        "id": 79,
+        "name": { "en": "Herniated Disc", "ar": "انزلاق غضروفي" },
+        "description": { 
+            "en": "Disc protrusion in the spine causing nerve compression.",
+            "ar": "انتفاخ القرص في العمود الفقري يسبب ضغطًا على الأعصاب."
+        },
+        "treatment": { 
+            "en": "Physical therapy, pain relievers, or surgery.",
+            "ar": "العلاج الطبيعي، مسكنات الألم، أو الجراحة."
+        },
+        "specifications": { 
+            "en": "Causes back pain, numbness, or weakness.",
+            "ar": "يسبب ألم الظهر، الخدر، أو الضعف."
+        }
+    },
+    {
+        "id": 80,
+        "name": { "en": "Spinal Stenosis", "ar": "تضيق العمود الفقري" },
+        "description": { 
+            "en": "Narrowing of the spinal canal causing nerve pressure.",
+            "ar": "تضيق القناة الشوكية يسبب ضغطًا على الأعصاب."
+        },
+        "treatment": { 
+            "en": "Physical therapy, medications, or decompression surgery.",
+            "ar": "العلاج الطبيعي، الأدوية، أو جراحة تخفيف الضغط."
+        },
+        "specifications": { 
+            "en": "Common in older adults, causes leg pain and numbness.",
+            "ar": "شائع عند كبار السن، يسبب ألم الساق والخدر."
+        }
+    },
+    {
+        "id": 81,
+        "name": { "en": "Osteoporosis", "ar": "هشاشة العظام" },
+        "description": { 
+            "en": "Bone density loss increasing fracture risk.",
+            "ar": "فقدان كثافة العظام يزيد من مخاطر الكسور."
+        },
+        "treatment": { 
+            "en": "Bisphosphonates, calcium supplements, and exercise.",
+            "ar": "البيسفوسفونات، مكملات الكالسيوم، والتمارين."
+        },
+        "specifications": { 
+            "en": "Common in postmenopausal women, affects hips and spine.",
+            "ar": "شائع عند النساء بعد انقطاع الطمث، يؤثر على الورك والعمود الفقري."
+        }
+    },
+    {
+        "id": 82,
+        "name": { "en": "Paget’s Disease of Bone", "ar": "مرض باجيت العظمي" },
+        "description": { 
+            "en": "Abnormal bone remodeling causing deformities and pain.",
+            "ar": "إعادة تشكيل عظمي غير طبيعي يسبب تشوهات وألم."
+        },
+        "treatment": { 
+            "en": "Bisphosphonates, pain management, and surgery in severe cases.",
+            "ar": "البيسفوسفونات، إدارة الألم، والجراحة في الحالات الشديدة."
+        },
+        "specifications": { 
+            "en": "Affects older adults, often in pelvis or skull.",
+            "ar": "يؤثر على كبار السن، غالبًا في الحوض أو الجمجمة."
+        }
+    },
+    {
+        "id": 83,
+        "name": { "en": "Scoliosis", "ar": "الجنف" },
+        "description": { 
+            "en": "Abnormal lateral curvature of the spine.",
+            "ar": "انحناء جانبي غير طبيعي للعمود الفقري."
+        },
+        "treatment": { 
+            "en": "Bracing, physical therapy, or spinal surgery.",
+            "ar": "الدعامات، العلاج الطبيعي، أو جراحة العمود الفقري."
+        },
+        "specifications": { 
+            "en": "Common in adolescents, can be idiopathic or congenital.",
+            "ar": "شائع عند المراهقين، يمكن أن يكون مجهول السبب أو خلقي."
+        }
+    },
+    {
+        "id": 84,
+        "name": { "en": "Ankylosing Spondylitis", "ar": "التهاب الفقار اللاصق" },
+        "description": { 
+            "en": "Chronic inflammatory disease affecting the spine and pelvis.",
+            "ar": "مرض التهابي مزمن يؤثر على العمود الفقري والحوض."
+        },
+        "treatment": { 
+            "en": "Anti-inflammatory drugs, physical therapy, and biologics.",
+            "ar": "الأدوية المضادة للالتهاب، العلاج الطبيعي، والبيولوجيات."
+        },
+        "specifications": { 
+            "en": "Causes stiffness and pain, more common in men.",
+            "ar": "يسبب التيبس والألم، أكثر شيوعًا عند الرجال."
+        }
+    },
+    {
+        "id": 85,
+        "name": { "en": "Fibrous Dysplasia", "ar": "الخلل التنسجي الليفي" },
+        "description": { 
+            "en": "Bone disorder where fibrous tissue replaces normal bone.",
+            "ar": "اضطراب عظمي حيث يحل النسيج الليفي محل العظم الطبيعي."
+        },
+        "treatment": { 
+            "en": "Bisphosphonates, surgery, and pain management.",
+            "ar": "البيسفوسفونات، الجراحة، وإدارة الألم."
+        },
+        "specifications": { 
+            "en": "Can cause fractures or deformities, often genetic.",
+            "ar": "يمكن أن يسبب كسورًا أو تشوهات، غالبًا وراثي."
+        }
+    },
+    {
+        "id": 86,
+        "name": { "en": "Rickets", "ar": "الكساح" },
+        "description": { 
+            "en": "Softening of bones in children due to vitamin D deficiency.",
+            "ar": "تليين العظام عند الأطفال بسبب نقص فيتامين د."
+        },
+        "treatment": { 
+            "en": "Vitamin D and calcium supplements, and sunlight exposure.",
+            "ar": "مكملات فيتامين د والكالسيوم، والتعرض للشمس."
+        },
+        "specifications": { 
+            "en": "Causes bowed legs, common in developing countries.",
+            "ar": "يسبب تقوس الساقين، شائع في الدول النامية."
+        }
+    },
+    {
+        "id": 87,
+        "name": { "en": "Osteogenesis Imperfecta", "ar": "هشاشة العظام الخلقية" },
+        "description": { 
+            "en": "Genetic disorder causing brittle bones prone to fractures.",
+            "ar": "اضطراب وراثي يسبب عظامًا هشة عرضة للكسور."
+        },
+        "treatment": { 
+            "en": "Bisphosphonates, physical therapy, and surgical stabilization.",
+            "ar": "البيسفوسفونات، العلاج الطبيعي، والتثبيت الجراحي."
+        },
+        "specifications": { 
+            "en": "Varies in severity, can affect hearing and stature.",
+            "ar": "يختلف في الشدة، يمكن أن يؤثر على السمع والقامة."
+        }
+    },
+    {
+        "id": 88,
+        "name": { "en": "Gastroesophageal Reflux Disease", "ar": "مرض الارتجاع المعدي المريئي" },
+        "description": { 
+            "en": "Chronic acid reflux causing heartburn and esophageal damage.",
+            "ar": "ارتجاع حمضي مزمن يسبب الحرقة وتلف المريء."
+        },
+        "treatment": { 
+            "en": "Proton pump inhibitors, antacids, and lifestyle changes.",
+            "ar": "مثبطات مضخة البروتون، مضادات الحموضة، وتغييرات نمط الحياة."
+        },
+        "specifications": { 
+            "en": "Triggers include fatty foods and lying down after eating.",
+            "ar": "تشمل المحفزات الأطعمة الدهنية والاستلقاء بعد الأكل."
+        }
+    },
+    {
+        "id": 89,
+        "name": { "en": "Barrett’s Esophagus", "ar": "مريء باريت" },
+        "description": { 
+            "en": "Changes in esophageal lining due to chronic acid reflux.",
+            "ar": "تغيرات في بطانة المريء بسبب الارتجاع الحمضي المزمن."
+        },
+        "treatment": { 
+            "en": "Proton pump inhibitors, endoscopic surveillance, or surgery.",
+            "ar": "مثبطات مضخة البروتون، المراقبة بالمنظار، أو الجراحة."
+        },
+        "specifications": { 
+            "en": "Increases risk of esophageal cancer.",
+            "ar": "يزيد من مخاطر سرطان المريء."
+        }
+    },
+    {
+        "id": 90,
+        "name": { "en": "Esophageal Cancer", "ar": "سرطان المريء" },
+        "description": { 
+            "en": "Malignant tumor in the esophagus.",
+            "ar": "ورم خبيث في المريء."
+        },
+        "treatment": { 
+            "en": "Surgery, chemotherapy, and radiation therapy.",
+            "ar": "الجراحة، العلاج الكيميائي، والعلاج الإشعاعي."
+        },
+        "specifications": { 
+            "en": "Linked to smoking, alcohol, and chronic reflux.",
+            "ar": "مرتبط بالتدخين، الكحول، والارتجاع المزمن."
+        }
+    },
+    {
+        "id": 91,
+        "name": { "en": "Hiatal Hernia", "ar": "فتق الحجاب الحاجز" },
+        "description": { 
+            "en": "Protrusion of the stomach into the chest through the diaphragm.",
+            "ar": "انتفاخ المعدة إلى الصدر عبر الحجاب الحاجز."
+        },
+        "treatment": { 
+            "en": "Medications for reflux, surgery in severe cases.",
+            "ar": "أدوية للارتجاع، الجراحة في الحالات الشديدة."
+        },
+        "specifications": { 
+            "en": "Causes heartburn, common in older adults.",
+            "ar": "يسبب الحرقة، شائع عند كبار السن."
+        }
+    },
+    {
+        "id": 92,
+        "name": { "en": "Diverticulitis", "ar": "التهاب الرتج" },
+        "description": { 
+            "en": "Inflammation of pouches in the colon wall.",
+            "ar": "التهاب الجيوب في جدار القولون."
+        },
+        "treatment": { 
+            "en": "Antibiotics, dietary changes, and surgery in complications.",
+            "ar": "المضادات الحيوية، تغييرات غذائية، والجراحة في المضاعفات."
+        },
+        "specifications": { 
+            "en": "Causes abdominal pain, common in older adults.",
+            "ar": "يسبب ألم البطن، شائع عند كبار السن."
+        }
+    },
+    {
+        "id": 93,
+        "name": { "en": "Hemorrhoids", "ar": "البواسير" },
+        "description": { 
+            "en": "Swollen veins in the rectum or anus causing pain.",
+            "ar": "أوردة منتفخة في المستقيم أو الشرج تسبب الألم."
+        },
+        "treatment": { 
+            "en": "Topical treatments, high-fiber diet, or surgery.",
+            "ar": "العلاجات الموضعية، نظام غذائي غني بالألياف، أو الجراحة."
+        },
+        "specifications": { 
+            "en": "Caused by straining or pregnancy, common condition.",
+            "ar": "يسببه الإجهاد أو الحمل، حالة شائعة."
+        }
+    },
+    {
+        "id": 94,
+        "name": { "en": "Anal Fissure", "ar": "الشق الشرجي" },
+        "description": { 
+            "en": "Tear in the anal lining causing pain and bleeding.",
+            "ar": "تمزق في بطانة الشرج يسبب الألم والنزيف."
+        },
+        "treatment": { 
+            "en": "Topical nitrates, high-fiber diet, or surgery.",
+            "ar": "النترات الموضعية، نظام غذائي غني بالألياف، أو الجراحة."
+        },
+        "specifications": { 
+            "en": "Often caused by constipation or trauma.",
+            "ar": "غالبًا يسببه الإمساك أو الصدمة."
+        }
+    },
+    {
+        "id": 95,
+        "name": { "en": "Appendicitis", "ar": "التهاب الزائدة الدودية" },
+        "description": { 
+            "en": "Inflammation of the appendix causing severe abdominal pain.",
+            "ar": "التهاب الزائدة الدودية يسبب ألم بطني شديد."
+        },
+        "treatment": { 
+            "en": "Appendectomy, antibiotics for mild cases.",
+            "ar": "استئصال الزائدة الدودية، المضادات الحيوية للحالات الخفيفة."
+        },
+        "specifications": { 
+            "en": "Requires urgent surgery to prevent rupture.",
+            "ar": "يتطلب جراحة عاجلة لمنع التمزق."
+        }
+    },
+    {
+        "id": 96,
+        "name": { "en": "Cholecystitis", "ar": "التهاب المرارة" },
+        "description": { 
+            "en": "Inflammation of the gallbladder, often due to gallstones.",
+            "ar": "التهاب المرارة، غالبًا بسبب حصوات المرارة."
+        },
+        "treatment": { 
+            "en": "Antibiotics, cholecystectomy, and pain management.",
+            "ar": "المضادات الحيوية، استئصال المرارة، وإدارة الألم."
+        },
+        "specifications": { 
+            "en": "Causes right upper abdominal pain, fever.",
+            "ar": "يسبب ألم البطن العلوي الأيمن، الحمى."
+        }
+    },
+    {
+        "id": 97,
+        "name": { "en": "Hepatitis B", "ar": "التهاب الكبد الوبائي ب" },
+        "description": { 
+            "en": "Viral infection causing liver inflammation and damage.",
+            "ar": "عدوى فيروسية تسبب التهاب الكبد وتلفه."
+        },
+        "treatment": { 
+            "en": "Antiviral medications and supportive care.",
+            "ar": "الأدوية المضادة للفيروسات والرعاية الداعمة."
+        },
+        "specifications": { 
+            "en": "Spread through blood or bodily fluids, can be chronic.",
+            "ar": "ينتشر عبر الدم أو سوائل الجسم، يمكن أن يكون مزمنًا."
+        }
+    },
+   
+    {
+        "id": 98,
+        "name": { "en": "Non-Alcoholic Fatty Liver Disease", "ar": "مرض الكبد الدهني غير الكحولي" },
+        "description": { 
+            "en": "Accumulation of fat in the liver not caused by alcohol.",
+            "ar": "تراكم الدهون في الكبد ليس بسبب الكحول."
+        },
+        "treatment": { 
+            "en": "Weight loss, dietary changes, and managing diabetes.",
+            "ar": "فقدان الوزن، تغييرات غذائية، وإدارة السكري."
+        },
+        "specifications": { 
+            "en": "Linked to obesity and insulin resistance, can progress to cirrhosis.",
+            "ar": "مرتبط بالسمنة ومقاومة الأنسولين، يمكن أن يتطور إلى تليف الكبد."
+        }
+    },
+    {
+        "id": 99,
+        "name": { "en": "Pancreatic Cancer", "ar": "سرطان البنكرياس" },
+        "description": { 
+            "en": "Malignant tumor in the pancreas, often detected late.",
+            "ar": "ورم خبيث في البنكرياس، غالبًا يُكتشف متأخرًا."
+        },
+        "treatment": { 
+            "en": "Surgery, chemotherapy, and radiation therapy.",
+            "ar": "الجراحة، العلاج الكيميائي، والعلاج الإشعاعي."
+        },
+        "specifications": { 
+            "en": "Poor prognosis, linked to smoking and diabetes.",
+            "ar": "تشخيص سيء، مرتبط بالتدخين والسكري."
+        }
+    },
+    {
+        "id": 100,
+        "name": { "en": "Chronic Pancreatitis", "ar": "التهاب البنكرياس المزمن" },
+        "description": { 
+            "en": "Persistent inflammation of the pancreas causing pain and malabsorption.",
+            "ar": "التهاب مستمر في البنكرياس يسبب الألم وسوء الامتصاص."
+        },
+        "treatment": { 
+            "en": "Pain management, enzyme supplements, and dietary changes.",
+            "ar": "إدارة الألم، مكملات الإنزيمات، وتغييرات غذائية."
+        },
+        "specifications": { 
+            "en": "Often caused by alcohol abuse or genetic factors.",
+            "ar": "غالبًا يسببه إدمان الكحول أو عوامل وراثية."
+        }
+    },
+    {
+        "id": 101,
+        "name": { "en": "Cystic Fibrosis", "ar": "التليف الكيسي" },
+        "description": { 
+            "en": "Genetic disorder causing thick mucus buildup in lungs and organs.",
+            "ar": "اضطراب وراثي يسبب تراكم المخاط السميك في الرئتين والأعضاء."
+        },
+        "treatment": { 
+            "en": "Mucolytics, antibiotics, and lung transplant in severe cases.",
+            "ar": "مذيبات المخاط، المضادات الحيوية، وزراعة الرئة في الحالات الشديدة."
+        },
+        "specifications": { 
+            "en": "Affects respiratory and digestive systems, common in children.",
+            "ar": "يؤثر على الجهاز التنفسي والهضمي، شائع عند الأطفال."
+        }
+    },
+    {
+        "id": 102,
+        "name": { "en": "Pneumonia", "ar": "التهاب الرئة" },
+        "description": { 
+            "en": "Infection causing inflammation in the lung’s air sacs.",
+            "ar": "عدوى تسبب التهابًا في الحويصلات الهوائية في الرئة."
+        },
+        "treatment": { 
+            "en": "Antibiotics for bacterial causes, antivirals, and supportive care.",
+            "ar": "المضادات الحيوية للأسباب البكتيرية، مضادات الفيروسات، والرعاية الداعمة."
+        },
+        "specifications": { 
+            "en": "Can be viral, bacterial, or fungal, affects all ages.",
+            "ar": "يمكن أن يكون فيروسيًا، بكتيريًا، أو فطريًا، يؤثر على جميع الأعمار."
+        }
+    },
+    {
+        "id": 103,
+        "name": { "en": "Bronchitis", "ar": "التهاب القصبات" },
+        "description": { 
+            "en": "Inflammation of the bronchial tubes causing cough and mucus.",
+            "ar": "التهاب الأنابيب القصبية يسبب السعال والمخاط."
+        },
+        "treatment": { 
+            "en": "Cough suppressants, bronchodilators, and rest.",
+            "ar": "مثبطات السعال، موسعات الشعب الهوائية، والراحة."
+        },
+        "specifications": { 
+            "en": "Can be acute or chronic, often follows viral infections.",
+            "ar": "يمكن أن يكون حادًا أو مزمنًا، غالبًا يتبع العدوى الفيروسية."
+        }
+    },
+    {
+        "id": 104,
+        "name": { "en": "Pulmonary Fibrosis", "ar": "التليف الرئوي" },
+        "description": { 
+            "en": "Scarring of lung tissue causing breathing difficulties.",
+            "ar": "تندب نسيج الرئة يسبب صعوبات في التنفس."
+        },
+        "treatment": { 
+            "en": "Antifibrotic drugs, oxygen therapy, and lung transplant.",
+            "ar": "الأدوية المضادة للتليف، العلاج بالأكسجين، وزراعة الرئة."
+        },
+        "specifications": { 
+            "en": "Often idiopathic, worsens over time.",
+            "ar": "غالبًا مجهول السبب، يزداد سوءًا مع الوقت."
+        }
+    },
+    {
+        "id": 105,
+        "name": { "en": "Pleural Effusion", "ar": "الانصباب الجنبي" },
+        "description": { 
+            "en": "Fluid buildup in the pleural space around the lungs.",
+            "ar": "تراكم السوائل في الفراغ الجنبي حول الرئتين."
+        },
+        "treatment": { 
+            "en": "Thoracentesis, treating underlying cause, and medications.",
+            "ar": "بزل الصدر، علاج السبب الكامن، والأدوية."
+        },
+        "specifications": { 
+            "en": "Caused by infections, heart failure, or cancer.",
+            "ar": "يسببه العدوى، فشل القلب، أو السرطان."
+        }
+    },
+    {
+        "id": 106,
+        "name": { "en": "Pneumothorax", "ar": "الانخماص الرئوي" },
+        "description": { 
+            "en": "Collapsed lung due to air in the pleural space.",
+            "ar": "انهيار الرئة بسبب وجود هواء في الفراغ الجنبي."
+        },
+        "treatment": { 
+            "en": "Oxygen therapy, chest tube insertion, or surgery.",
+            "ar": "العلاج بالأكسجين، إدخال أنبوب الصدر، أو الجراحة."
+        },
+        "specifications": { 
+            "en": "Can be spontaneous or trauma-related, common in tall males.",
+            "ar": "يمكن أن يكون تلقائيًا أو ناتجًا عن صدمة، شائع عند الرجال الطوال."
+        }
+    },
+    {
+        "id": 107,
+        "name": { "en": "Laryngeal Cancer", "ar": "سرطان الحنجرة" },
+        "description": { 
+            "en": "Malignant tumor in the larynx affecting voice and breathing.",
+            "ar": "ورم خبيث في الحنجرة يؤثر على الصوت والتنفس."
+        },
+        "treatment": { 
+            "en": "Surgery, radiation, and chemotherapy.",
+            "ar": "الجراحة، الإشعاع، والعلاج الكيميائي."
+        },
+        "specifications": { 
+            "en": "Linked to smoking and alcohol, causes hoarseness.",
+            "ar": "مرتبط بالتدخين والكحول، يسبب بحة الصوت."
+        }
+    },
+    {
+        "id": 108,
+        "name": { "en": "Vocal Cord Paralysis", "ar": "شلل الأحبال الصوتية" },
+        "description": { 
+            "en": "Inability of vocal cords to move, affecting speech and breathing.",
+            "ar": "عدم قدرة الأحبال الصوتية على الحركة، مما يؤثر على الكلام والتنفس."
+        },
+        "treatment": { 
+            "en": "Voice therapy, surgery, or treating underlying cause.",
+            "ar": "العلاج الصوتي، الجراحة، أو علاج السبب الكامن."
+        },
+        "specifications": { 
+            "en": "Caused by nerve damage, tumors, or infections.",
+            "ar": "يسببه تلف الأعصاب، الأورام، أو العدوى."
+        }
+    },
+    {
+        "id": 109,
+        "name": { "en": "Sleep Apnea", "ar": "توقف التنفس أثناء النوم" },
+        "description": { 
+            "en": "Pauses in breathing during sleep, causing fatigue.",
+            "ar": "توقفات في التنفس أثناء النوم، تسبب الإرهاق."
+        },
+        "treatment": { 
+            "en": "CPAP therapy, weight loss, or surgery.",
+            "ar": "العلاج بجهاز الضغط الإيجابي المستمر، فقدان الوزن، أو الجراحة."
+        },
+        "specifications": { 
+            "en": "Obstructive type is common, linked to obesity.",
+            "ar": "النوع الانسدادي شائع، مرتبط بالسمنة."
+        }
+    },
+    {
+        "id": 110,
+        "name": { "en": "Restless Legs Syndrome", "ar": "متلازمة تململ الساقين" },
+        "description": { 
+            "en": "Uncontrollable urge to move legs, often at night.",
+            "ar": "رغبة لا يمكن السيطرة عليها في تحريك الساقين، غالبًا ليلاً."
+        },
+        "treatment": { 
+            "en": "Dopamine agonists, iron supplements, and lifestyle changes.",
+            "ar": "ناهضات الدوبامين، مكملات الحديد، وتغييرات نمط الحياة."
+        },
+        "specifications": { 
+            "en": "Linked to iron deficiency, worsens with stress.",
+            "ar": "مرتبط بنقص الحديد، يزداد سوءًا مع التوتر."
+        }
+    },
+    {
+        "id": 111,
+        "name": { "en": "Narcolepsy", "ar": "النوم القهري" },
+        "description": { 
+            "en": "Neurological disorder causing sudden sleep attacks.",
+            "ar": "اضطراب عصبي يسبب نوبات نوم مفاجئة."
+        },
+        "treatment": { 
+            "en": "Stimulants, antidepressants, and lifestyle adjustments.",
+            "ar": "المنشطات، مضادات الاكتئاب، وتعديلات نمط الحياة."
+        },
+        "specifications": { 
+            "en": "Can cause cataplexy, affects daily functioning.",
+            "ar": "يمكن أن يسبب التشنج العضلي، يؤثر على الأداء اليومي."
+        }
+    },
+    {
+        "id": 112,
+        "name": { "en": "Insomnia", "ar": "الأرق" },
+        "description": { 
+            "en": "Difficulty falling or staying asleep, causing fatigue.",
+            "ar": "صعوبة في النوم أو البقاء نائمًا، تسبب الإرهاق."
+        },
+        "treatment": { 
+            "en": "Cognitive behavioral therapy, sleep hygiene, or medications.",
+            "ar": "العلاج السلوكي المعرفي، نظافة النوم، أو الأدوية."
+        },
+        "specifications": { 
+            "en": "Triggers include stress, anxiety, or medical conditions.",
+            "ar": "تشمل المحفزات التوتر، القلق، أو الحالات الطبية."
+        }
+    },
+    {
+        "id": 113,
+        "name": { "en": "Bipolar Disorder", "ar": "الاضطراب الثنائي القطب" },
+        "description": { 
+            "en": "Mental disorder with extreme mood swings, mania, and depression.",
+            "ar": "اضطراب عقلي مع تقلبات مزاجية شديدة، الهوس، والاكتئاب."
+        },
+        "treatment": { 
+            "en": "Mood stabilizers, psychotherapy, and lifestyle changes.",
+            "ar": "مثبتات المزاج، العلاج النفسي، وتغييرات نمط الحياة."
+        },
+        "specifications": { 
+            "en": "Affects mood regulation, often lifelong.",
+            "ar": "يؤثر على تنظيم المزاج، غالبًا مدى الحياة."
+        }
+    },
+    {
+        "id": 114,
+        "name": { "en": "Major Depressive Disorder", "ar": "الاضطراب الاكتئابي الرئيسي" },
+        "description": { 
+            "en": "Persistent sadness and loss of interest in activities.",
+            "ar": "حزن مستمر وفقدان الاهتمام بالأنشطة."
+        },
+        "treatment": { 
+            "en": "Antidepressants, psychotherapy, and lifestyle changes.",
+            "ar": "مضادات الاكتئاب، العلاج النفسي، وتغييرات نمط الحياة."
+        },
+        "specifications": { 
+            "en": "Can cause fatigue, affects all ages.",
+            "ar": "يمكن أن يسبب الإرهاق، يؤثر على جميع الأعمار."
+        }
+    },
+    {
+        "id": 115,
+        "name": { "en": "Anxiety Disorder", "ar": "اضطراب القلق" },
+        "description": { 
+            "en": "Excessive worry or fear affecting daily life.",
+            "ar": "قلق أو خوف مفرط يؤثر على الحياة اليومية."
+        },
+        "treatment": { 
+            "en": "Anxiolytics, therapy, and stress management.",
+            "ar": "الأدوية المضادة للقلق، العلاج، وإدارة التوتر."
+        },
+        "specifications": { 
+            "en": "Includes generalized anxiety, panic attacks, and phobias.",
+            "ar": "يشمل القلق العام، نوبات الهلع، والفوبيا."
+        }
+    },
+    {
+        "id": 116,
+        "name": { "en": "Obsessive-Compulsive Disorder", "ar": "الاضطراب الوسواسي القهري" },
+        "description": { 
+            "en": "Recurrent unwanted thoughts and repetitive behaviors.",
+            "ar": "أفكار غير مرغوب فيها متكررة وسلوكيات قهرية."
+        },
+        "treatment": { 
+            "en": "SSRIs, cognitive behavioral therapy, and exposure therapy.",
+            "ar": "مثبطات استرداد السيروتونين، العلاج السلوكي المعرفي، والعلاج بالتعرض."
+        },
+        "specifications": { 
+            "en": "Can be debilitating, affects mental focus.",
+            "ar": "يمكن أن يكون منهكًا، يؤثر على التركيز العقلي."
+        }
+    },
+    {
+        "id": 117,
+        "name": { "en": "Post-Traumatic Stress Disorder", "ar": "اضطراب ما بعد الصدمة" },
+        "description": { 
+            "en": "Mental health condition triggered by traumatic events.",
+            "ar": "حالة صحية عقلية تُحفز بأحداث صادمة."
+        },
+        "treatment": { 
+            "en": "Therapy, antidepressants, and stress management.",
+            "ar": "العلاج، مضادات الاكتئاب، وإدارة التوتر."
+        },
+        "specifications": { 
+            "en": "Symptoms include flashbacks and nightmares.",
+            "ar": "تشمل الأعراض الذكريات المفاجئة والكوابيس."
+        }
+    },
+    {
+        "id": 118,
+        "name": { "en": "Schizophrenia", "ar": "الفصام" },
+        "description": { 
+            "en": "Mental disorder causing hallucinations and disorganized thinking.",
+            "ar": "اضطراب عقلي يسبب الهلوسة وتفكيرًا غير منظم."
+        },
+        "treatment": { 
+            "en": "Antipsychotics, therapy, and social support.",
+            "ar": "الأدوية المضادة للذهان، العلاج، والدعم الاجتماعي."
+        },
+        "specifications": { 
+            "en": "Onset typically in young adulthood, lifelong management.",
+            "ar": "يبدأ عادة في سن الرشد المبكر، يتطلب إدارة مدى الحياة."
+        }
+    },
+    {
+        "id": 119,
+        "name": { "en": "Attention Deficit Hyperactivity Disorder", "ar": "اضطراب نقص الانتباه وفرط النشاط" },
+        "description": { 
+            "en": "Difficulty maintaining attention or controlling impulses.",
+            "ar": "صعوبة في الحفاظ على الانتباه أو التحكم في الدوافع."
+        },
+        "treatment": { 
+            "en": "Stimulants, behavioral therapy, and lifestyle changes.",
+            "ar": "المنشطات، العلاج السلوكي، وتغييرات نمط الحياة."
+        },
+        "specifications": { 
+            "en": "Common in children, can persist into adulthood.",
+            "ar": "شائع عند الأطفال، يمكن أن يستمر إلى البلوغ."
+        }
+    },
+    {
+        "id": 120,
+        "name": { "en": "Autism Spectrum Disorder", "ar": "اضطراب طيف التوحد" },
+        "description": { 
+            "en": "Neurodevelopmental disorder affecting communication and behavior.",
+            "ar": "اضطراب عصبي تنموي يؤثر على التواصل والسلوك."
+        },
+        "treatment": { 
+            "en": "Behavioral therapy, speech therapy, and support services.",
+            "ar": "العلاج السلوكي، العلاج اللغوي، وخدمات الدعم."
+        },
+        "specifications": { 
+            "en": "Varies in severity, diagnosed in childhood.",
+            "ar": "يختلف في الشدة، يُشخص في الطفولة."
+        }
+    },
+    {
+        "id": 121,
+        "name": { "en": "Eating Disorders", "ar": "اضطرابات الأكل" },
+        "description": { 
+            "en": "Abnormal eating behaviors, including anorexia and bulimia.",
+            "ar": "سلوكيات أكل غير طبيعية، بما في ذلك فقدان الشهية والشره العصبي."
+        },
+        "treatment": { 
+            "en": "Therapy, nutritional counseling, and medications.",
+            "ar": "العلاج، الإرشاد الغذائي، والأدوية."
+        },
+        "specifications": { 
+            "en": "Common in adolescents, linked to psychological factors.",
+            "ar": "شائع عند المراهقين، مرتبط بالعوامل النفسية."
+        }
+    },
+    {
+        "id": 122,
+        "name": { "en": "Chronic Venous Insufficiency", "ar": "القصور الوريدي المزمن" },
+        "description": { 
+            "en": "Poor blood flow in leg veins causing swelling and ulcers.",
+            "ar": "ضعف تدفق الدم في أوردة الساق يسبب التورم والقروح."
+        },
+        "treatment": { 
+            "en": "Compression therapy, surgery, and lifestyle changes.",
+            "ar": "العلاج بالضغط، الجراحة، وتغييرات نمط الحياة."
+        },
+        "specifications": { 
+            "en": "Common in older adults, linked to varicose veins.",
+            "ar": "شائع عند كبار السن، مرتبط بالدوالي الوريدية."
+        }
+    },
+    {
+        "id": 123,
+        "name": { "en": "Varicose Veins", "ar": "الدوالي الوريدية" },
+        "description": { 
+            "en": "Enlarged, twisted veins, usually in the legs.",
+            "ar": "أوردة متضخمة وملتوية، عادة في الساقين."
+        },
+        "treatment": { 
+            "en": "Compression stockings, sclerotherapy, or surgery.",
+            "ar": "الجوارب الضاغطة، العلاج بالتصليب، أو الجراحة."
+        },
+        "specifications": { 
+            "en": "Caused by weak vein walls, common in pregnancy.",
+            "ar": "يسببه ضعف جدران الأوردة، شائع في الحمل."
+        }
+    },
+    {
+        "id": 124,
+        "name": { "en": "Lymphedema", "ar": "الوذمة اللمفاوية" },
+        "description": { 
+            "en": "Swelling due to lymphatic system blockage.",
+            "ar": "تورم بسبب انسداد الجهاز اللمفاوي."
+        },
+        "treatment": { 
+            "en": "Compression therapy, manual drainage, and exercise.",
+            "ar": "العلاج بالضغط، تصريف يدوي، والتمارين."
+        },
+        "specifications": { 
+            "en": "Often follows cancer treatment or infections.",
+            "ar": "غالبًا يتبع علاج السرطان أو العدوى."
+        }
+    },
+    {
+        "id": 125,
+        "name": { "en": "Raynaud’s Disease", "ar": "مرض رينود" },
+        "description": { 
+            "en": "Reduced blood flow to extremities causing color changes.",
+            "ar": "انخفاض تدفق الدم إلى الأطراف يسبب تغيرات في اللون."
+        },
+        "treatment": { 
+            "en": "Calcium channel blockers, avoiding cold, and stress management.",
+            "ar": "حاصرات قنوات الكالسيوم، تجنب البرد، وإدارة التوتر."
+        },
+        "specifications": { 
+            "en": "Triggers include cold and stress, more common in women.",
+            "ar": "تشمل المحفزات البرد والتوتر، أكثر شيوعًا عند النساء."
+        }
+    },
+    {
+        "id": 126,
+        "name": { "en": "Erectile Dysfunction", "ar": "ضعف الانتصاب" },
+        "description": { 
+            "en": "Inability to achieve or maintain an erection.",
+            "ar": "عدم القدرة على تحقيق أو الحفاظ على الانتصاب."
+        },
+        "treatment": { 
+            "en": "PDE5 inhibitors, lifestyle changes, or surgery.",
+            "ar": "مثبطات PDE5، تغييرات نمط الحياة، أو الجراحة."
+        },
+        "specifications": { 
+            "en": "Linked to diabetes, hypertension, and aging.",
+            "ar": "مرتبط بالسكري، ارتفاع ضغط الدم، والتقدم في العمر."
+        }
+    },
+    {
+        "id": 127,
+        "name": { "en": "Benign Prostatic Hyperplasia", "ar": "تضخم البروستات الحميد" },
+        "description": { 
+            "en": "Non-cancerous enlargement of the prostate causing urinary issues.",
+            "ar": "تضخم غير سرطاني للبروستات يسبب مشاكل بولية."
+        },
+        "treatment": { 
+            "en": "Alpha-blockers, 5-alpha reductase inhibitors, or surgery.",
+            "ar": "حاصرات ألفا، مثبطات 5-ألفا ريدكتيز، أو الجراحة."
+        },
+        "specifications": { 
+            "en": "Common in older men, affects urination.",
+            "ar": "شائع عند الرجال الأكبر سنًا، يؤثر على التبول."
+        }
+    },
+    {
+        "id": 128,
+        "name": { "en": "Urinary Tract Infection", "ar": "عدوى المسالك البولية" },
+        "description": { 
+            "en": "Bacterial infection in the urinary system causing pain.",
+            "ar": "عدوى بكتيرية في الجهاز البولي تسبب الألم."
+        },
+        "treatment": { 
+            "en": "Antibiotics and increased fluid intake.",
+            "ar": "المضادات الحيوية وزيادة تناول السوائل."
+        },
+        "specifications": { 
+            "en": "More common in women, can recur.",
+            "ar": "أكثر شيوعًا عند النساء، يمكن أن يتكرر."
+        }
+    },
+    {
+        "id": 129,
+        "name": { "en": "Kidney Stones", "ar": "حصوات الكلى" },
+        "description": { 
+            "en": "Hard deposits in the kidneys causing severe pain.",
+            "ar": "رواسب صلبة في الكلى تسبب ألمًا شديدًا."
+        },
+        "treatment": { 
+            "en": "Pain management, lithotripsy, or surgery.",
+            "ar": "إدارة الألم، تفتيت الحصوات، أو الجراحة."
+        },
+        "specifications": { 
+            "en": "Caused by dehydration or dietary factors, more common in men.",
+            "ar": "يسببه الجفاف أو العوامل الغذائية، أكثر شيوعًا عند الرجال."
+        }
+    },
+    {
+        "id": 130,
+        "name": { "en": "Interstitial Cystitis", "ar": "التهاب المثانة الخلالي" },
+        "description": { 
+            "en": "Chronic bladder inflammation causing pelvic pain.",
+            "ar": "التهاب مزمن في المثانة يسبب ألم الحوض."
+        },
+        "treatment": { 
+            "en": "Medications, bladder instillations, and dietary changes.",
+            "ar": "الأدوية، غسيل المثانة، وتغييرات غذائية."
+        },
+        "specifications": { 
+            "en": "More common in women, cause often unknown.",
+            "ar": "أكثر شيوعًا عند النساء، السبب غالبًا غير معروف."
+        }
+    },
+    {
+        "id": 131,
+        "name": { "en": "Bladder Cancer", "ar": "سرطان المثانة" },
+        "description": { 
+            "en": "Malignant tumor in the bladder lining.",
+            "ar": "ورم خبيث في بطانة المثانة."
+        },
+        "treatment": { 
+            "en": "Surgery, chemotherapy, and immunotherapy.",
+            "ar": "الجراحة، العلاج الكيميائي، والعلاج المناعي."
+        },
+        "specifications": { 
+            "en": "Linked to smoking and chemical exposure.",
+            "ar": "مرتبط بالتدخين والتعرض للمواد الكيميائية."
+        }
+    },
+    {
+        "id": 132,
+        "name": { "en": "Overactive Bladder", "ar": "المثانة المفرطة النشاط" },
+        "description": { 
+            "en": "Frequent and urgent need to urinate.",
+            "ar": "الحاجة المتكررة والملحة للتبول."
+        },
+        "treatment": { 
+            "en": "Anticholinergics, bladder training, and surgery.",
+            "ar": "مضادات الكولين، تدريب المثانة، والجراحة."
+        },
+        "specifications": { 
+            "en": "Common in older adults, affects quality of life.",
+            "ar": "شائع عند كبار السن، يؤثر على جودة الحياة."
+        }
+    },
+    {
+        "id": 133,
+        "name": { "en": "Polycystic Kidney Disease", "ar": "مرض الكلى المتعدد الكيسات" },
+        "description": { 
+            "en": "Genetic disorder causing cysts in the kidneys.",
+            "ar": "اضطراب وراثي يسبب تكيسات في الكلى."
+        },
+        "treatment": { 
+            "en": "Blood pressure control, dialysis, or kidney transplant.",
+            "ar": "التحكم في ضغط الدم، الديلزة، أو زراعة الكلى."
+        },
+        "specifications": { 
+            "en": "Can lead to kidney failure, hereditary condition.",
+            "ar": "يمكن أن يؤدي إلى فشل كلوي، حالة وراثية."
+        }
+    },
+    {
+        "id": 134,
+        "name": { "en": "Glomerulonephritis", "ar": "التهاب كبيبات الكلى" },
+        "description": { 
+            "en": "Inflammation of kidney glomeruli impairing filtration.",
+            "ar": "التهاب كبيبات الكلى يضعف الترشيح."
+        },
+        "treatment": { 
+            "en": "Corticosteroids, immunosuppressants, and treating underlying cause.",
+            "ar": "الكورتيكوستيرويدات، مثبطات المناعة، وعلاج السبب الكامن."
+        },
+        "specifications": { 
+            "en": "Can be acute or chronic, often post-infection.",
+            "ar": "يمكن أن يكون حادًا أو مزمنًا، غالبًا بعد العدوى."
+        }
+    },
+    {
+        "id": 135,
+        "name": { "en": "Nephrotic Syndrome", "ar": "متلازمة الكلية" },
+        "description": { 
+            "en": "Kidney disorder causing protein loss in urine.",
+            "ar": "اضطراب كلوي يسبب فقدان البروتين في البول."
+        },
+        "treatment": { 
+            "en": "Corticosteroids, diuretics, and dietary changes.",
+            "ar": "الكورتيكوستيرويدات، مدرات البول، وتغييرات غذائية."
+        },
+        "specifications": { 
+            "en": "Causes swelling and high cholesterol, affects all ages.",
+            "ar": "يسبب التورم وارتفاع الكوليسترول، يؤثر على جميع الأعمار."
+        }
+    },
+    {
+        "id": 136,
+        "name": { "en": "Testicular Cancer", "ar": "سرطان الخصية" },
+        "description": { 
+            "en": "Malignant tumor in the testicles, often curable.",
+            "ar": "ورم خبيث في الخصيتين، غالبًا قابل للشفاء."
+        },
+        "treatment": { 
+            "en": "Surgery, chemotherapy, and radiation.",
+            "ar": "الجراحة، العلاج الكيميائي، والإشعاع."
+        },
+        "specifications": { 
+            "en": "Common in young men, high survival rate.",
+            "ar": "شائع عند الشباب، معدل بقاء مرتفع."
+        }
+    },
+    {
+        "id": 137,
+        "name": { "en": "Ovarian Cancer", "ar": "سرطان المبيض" },
+        "description": { 
+            "en": "Malignant tumor in the ovaries, often detected late.",
+            "ar": "ورم خبيث في المبايض، غالبًا يُكتشف متأخرًا."
+        },
+        "treatment": { 
+            "en": "Surgery, chemotherapy, and targeted therapy.",
+            "ar": "الجراحة، العلاج الكيميائي، والعلاج المستهدف."
+        },
+        "specifications": { 
+            "en": "Linked to genetic mutations, poor prognosis if advanced.",
+            "ar": "مرتبط بالطفرات الجينية، تشخيص سيء إذا كان متقدمًا."
+        }
+    },
+    {
+        "id": 138,
+        "name": { "en": "Cervical Cancer", "ar": "سرطان عنق الرحم" },
+        "description": { 
+            "en": "Malignant tumor in the cervix, often HPV-related.",
+            "ar": "ورم خبيث في عنق الرحم، غالبًا مرتبط بفيروس HPV."
+        },
+        "treatment": { 
+            "en": "Surgery, radiation, and chemotherapy.",
+            "ar": "الجراحة، الإشعاع، والعلاج الكيميائي."
+        },
+        "specifications": { 
+            "en": "Preventable with HPV vaccine, screening improves outcomes.",
+            "ar": "يمكن الوقاية منه بلقاح HPV، الفحص يحسن النتائج."
+        }
+    },
+    {
+        "id": 139,
+        "name": { "en": "Uterine Cancer", "ar": "سرطان الرحم" },
+        "description": { 
+            "en": "Malignant tumor in the uterus, often endometrial.",
+            "ar": "ورم خبيث في الرحم، غالبًا بطاني."
+        },
+        "treatment": { 
+            "en": "Hysterectomy, radiation, and hormonal therapy.",
+            "ar": "استئصال الرحم، الإشعاع، والعلاج الهرموني."
+        },
+        "specifications": { 
+            "en": "Common in postmenopausal women, linked to obesity.",
+            "ar": "شائع عند النساء بعد انقطاع الطمث، مرتبط بالسمنة."
+        }
+    },
+    {
+        "id": 140,
+        "name": { "en": "Vulvar Cancer", "ar": "سرطان الفرج" },
+        "description": { 
+            "en": "Malignant tumor in the vulva, rare cancer.",
+            "ar": "ورم خبيث في الفرج، سرطان نادر."
+        },
+        "treatment": { 
+            "en": "Surgery, radiation, and chemotherapy.",
+            "ar": "الجراحة، الإشعاع، والعلاج الكيميائي."
+        },
+        "specifications": { 
+            "en": "Linked to HPV and chronic skin conditions.",
+            "ar": "مرتبط بفيروس HPV والحالات الجلدية المزمنة."
+        }
+    },
+    {
+        "id": 141,
+        "name": { "en": "Fibroids", "ar": "الأورام الليفية" },
+        "description": { 
+            "en": "Non-cancerous growths in the uterus causing pain or bleeding.",
+            "ar": "نمو غير سرطاني في الرحم يسبب الألم أو النزيف."
+        },
+        "treatment": { 
+            "en": "Medications, surgery, or uterine artery embolization.",
+            "ar": "الأدوية، الجراحة، أو إصمام الشريان الرحمي."
+        },
+        "specifications": { 
+            "en": "Common in women of reproductive age, hormone-related.",
+            "ar": "شائع عند النساء في سن الإنجاب، مرتبط بالهرمونات."
+        }
+    },
+    {
+        "id": 142,
+        "name": { "en": "Pelvic Inflammatory Disease", "ar": "مرض التهاب الحوض" },
+        "description": { 
+            "en": "Infection of female reproductive organs causing pain.",
+            "ar": "عدوى الأعضاء التناسلية الأنثوية تسبب الألم."
+        },
+        "treatment": { 
+            "en": "Antibiotics and treating underlying infections.",
+            "ar": "المضادات الحيوية وعلاج العدوى الكامنة."
+        },
+        "specifications": { 
+            "en": "Often caused by sexually transmitted infections.",
+            "ar": "غالبًا يسببه العدوى المنقولة جنسيًا."
+        }
+    },
+    {
+        "id": 143,
+        "name": { "en": "Meningitis", "ar": "التهاب السحايا" },
+        "description": { 
+            "en": "Inflammation of the membranes surrounding the brain and spinal cord.",
+            "ar": "التهاب الأغشية المحيطة بالدماغ والحبل الشوكي."
+        },
+        "treatment": { 
+            "en": "Antibiotics or antivirals, supportive care.",
+            "ar": "المضادات الحيوية أو مضادات الفيروسات، والرعاية الداعمة."
+        },
+        "specifications": { 
+            "en": "Can be bacterial or viral, potentially fatal.",
+            "ar": "يمكن أن يكون بكتيريًا أو فيروسيًا، قد يكون قاتلاً."
+        }
+    },
+    {
+        "id": 144,
+        "name": { "en": "Encephalitis", "ar": "التهاب الدماغ" },
+        "description": { 
+            "en": "Inflammation of the brain, often viral.",
+            "ar": "التهاب الدماغ، غالبًا فيروسي."
+        },
+        "treatment": { 
+            "en": "Antivirals, corticosteroids, and supportive care.",
+            "ar": "مضادات الفيروسات، الكورتيكوستيرويدات، والرعاية الداعمة."
+        },
+        "specifications": { 
+            "en": "Causes fever, seizures, and confusion.",
+            "ar": "يسبب الحمى، النوبات، والارتباك."
+        }
+    },
+    {
+        "id": 145,
+        "name": { "en": "Brain Tumor", "ar": "ورم الدماغ" },
+        "description": { 
+            "en": "Abnormal growth in the brain, benign or malignant.",
+            "ar": "نمو غير طبيعي في الدماغ، حميد أو خبيث."
+        },
+        "treatment": { 
+            "en": "Surgery, radiation, and chemotherapy.",
+            "ar": "الجراحة، الإشعاع، والعلاج الكيميائي."
+        },
+        "specifications": { 
+            "en": "Symptoms include headaches and seizures, varies by location.",
+            "ar": "تشمل الأعراض الصداع والنوبات، تختلف حسب الموقع."
+        }
+    },
+    {
+        "id": 146,
+        "name": { "en": "Hydrocephalus", "ar": "استسقاء الدماغ" },
+        "description": { 
+            "en": "Buildup of fluid in the brain causing pressure.",
+            "ar": "تراكم السوائل في الدماغ يسبب الضغط."
+        },
+        "treatment": { 
+            "en": "Shunt placement or endoscopic surgery.",
+            "ar": "وضع أنبوب تصريف أو جراحة بالمنظار."
+        },
+        "specifications": { 
+            "en": "Can be congenital or acquired, affects all ages.",
+            "ar": "يمكن أن يكون خلقيًا أو مكتسبًا، يؤثر على جميع الأعمار."
+        }
+    },
+    {
+        "id": 147,
+        "name": { "en": "Bell’s Palsy", "ar": "شلل بيل" },
+        "description": { 
+            "en": "Sudden facial muscle weakness or paralysis, often temporary.",
+            "ar": "ضعف أو شلل مفاجئ في عضلات الوجه، غالبًا مؤقت."
+        },
+        "treatment": { 
+            "en": "Corticosteroids, antivirals, and physical therapy.",
+            "ar": "الكورتيكوستيرويدات، مضادات الفيروسات، والعلاج الطبيعي."
+        },
+        "specifications": { 
+            "en": "Often viral, affects one side of the face.",
+            "ar": "غالبًا فيروسي، يؤثر على جانب واحد من الوجه."
+        }
+    },
+    {
+        "id": 148,
+        "name": { "en": "Guillain-Barré Syndrome", "ar": "متلازمة غيلان-باريه" },
+        "description": { 
+            "en": "Autoimmune disorder causing nerve damage and muscle weakness.",
+            "ar": "اضطراب مناعي ذاتي يسبب تلف الأعصاب وضعف العضلات."
+        },
+        "treatment": { 
+            "en": "Immunoglobulin therapy, plasmapheresis, and rehabilitation.",
+            "ar": "العلاج بالغلوبيولين المناعي، البلازما، وإعادة التأهيل."
+        },
+        "specifications": { 
+            "en": "Often follows infections, can be severe.",
+            "ar": "غالبًا يتبع العدوى، يمكن أن يكون شديدًا."
+        }
+    },
+    {
+        "id": 149,
+        "name": { "en": "Myasthenia Gravis", "ar": "الوهن العضلي الوبيل" },
+        "description": { 
+            "en": "Autoimmune disorder causing muscle weakness and fatigue.",
+            "ar": "اضطراب مناعي ذاتي يسبب ضعف العضلات والإرهاق."
+        },
+        "treatment": { 
+            "en": "Cholinesterase inhibitors, immunosuppressants, and thymectomy.",
+            "ar": "مثبطات الكولينستريز، مثبطات المناعة، واستئصال الغدة الزعترية."
+        },
+        "specifications": { 
+            "en": "Affects voluntary muscles, more common in women.",
+            "ar": "يؤثر على العضلات الإرادية، أكثر شيوعًا عند النساء."
+        }
+    },
+    {
+        "id": 150,
+        "name": { "en": "Muscular Dystrophy", "ar": "الحثل العضلي" },
+        "description": { 
+            "en": "Genetic disorders causing progressive muscle weakness.",
+            "ar": "اضطرابات وراثية تسبب ضعف العضلات التدريجي."
+        },
+        "treatment": { 
+            "en": "Physical therapy, steroids, and supportive care.",
+            "ar": "العلاج الطبيعي، الستيرويدات، والرعاية الداعمة."
+        },
+        "specifications": { 
+            "en": "Types include Duchenne and Becker, affects mobility.",
+            "ar": "تشمل الأنواع دوشين وبيكر، تؤثر على الحركة."
+        }
+    },
+    {
+        "id": 151,
+        "name": { "en": "Amyotrophic Lateral Sclerosis", "ar": "التصلب الجانبي الضموري" },
+        "description": { 
+            "en": "Progressive degeneration of motor neurons causing paralysis.",
+            "ar": "تدهور تدريجي للخلايا العصبية الحركية يسبب الشلل."
+        },
+        "treatment": { 
+            "en": "Riluzole, supportive care, and physical therapy.",
+            "ar": "ريلوازول، الرعاية الداعمة، والعلاج الطبيعي."
+        },
+        "specifications": { 
+            "en": "Affects speech, swallowing, and mobility, fatal.",
+            "ar": "يؤثر على الكلام، البلع، والحركة، قاتل."
+        }
+    },
+    {
+        "id": 152,
+        "name": { "en": "Huntington’s Disease", "ar": "مرض هنتنغتون" },
+        "description": { 
+            "en": "Genetic disorder causing progressive brain degeneration.",
+            "ar": "اضطراب وراثي يسبب تدهور الدماغ التدريجي."
+        },
+        "treatment": { 
+            "en": "Symptom management, physical therapy, and medications.",
+            "ar": "إدارة الأعراض، العلاج الطبيعي، والأدوية."
+        },
+        "specifications": { 
+            "en": "Causes movement disorders and cognitive decline.",
+            "ar": "يسبب اضطرابات الحركة والتدهور المعرفي."
+        }
+    },
+    {
+        "id": 153,
+        "name": { "en": "Cerebral Palsy", "ar": "الشلل الدماغي" },
+        "description": { 
+            "en": "Neurological disorder affecting movement and coordination.",
+            "ar": "اضطراب عصبي يؤثر على الحركة والتنسيق."
+        },
+        "treatment": { 
+            "en": "Physical therapy, medications, and surgery.",
+            "ar": "العلاج الطبيعي، الأدوية، والجراحة."
+        },
+        "specifications": { 
+            "en": "Caused by brain damage before or during birth.",
+            "ar": "يسببه تلف الدماغ قبل أو أثناء الولادة."
+        }
+    },
+    {
+        "id": 154,
+        "name": { "en": "Peripheral Neuropathy", "ar": "الاعتلال العصبي الطرفي" },
+        "description": { 
+            "en": "Nerve damage causing numbness and pain in extremities.",
+            "ar": "تلف الأعصاب يسبب الخدر والألم في الأطراف."
+        },
+        "treatment": { 
+            "en": "Pain management, treating underlying cause, and physical therapy.",
+            "ar": "إدارة الألم، علاج السبب الكامن، والعلاج الطبيعي."
+        },
+        "specifications": { 
+            "en": "Linked to diabetes, infections, or trauma.",
+            "ar": "مرتبط بالسكري، العدوى، أو الصدمات."
+        }
+    },
+    {
+        "id": 155,
+        "name": { "en": "Tinnitus", "ar": "طنين الأذن" },
+        "description": { 
+            "en": "Persistent ringing or noise in the ears.",
+            "ar": "طنين أو ضوضاء مستمرة في الأذنين."
+        },
+        "treatment": { 
+            "en": "Sound therapy, hearing aids, and managing stress.",
+            "ar": "العلاج الصوتي، أجهزة السمع، وإدارة التوتر."
+        },
+        "specifications": { 
+            "en": "Can be caused by noise exposure or ear infections.",
+            "ar": "يمكن أن يسببه التعرض للضوضاء أو عدوى الأذن."
+        }
+    },
+    {
+        "id": 156,
+        "name": { "en": "Ménière’s Disease", "ar": "مرض مينيير" },
+        "description": { 
+            "en": "Inner ear disorder causing vertigo and hearing loss.",
+            "ar": "اضطراب الأذن الداخلية يسبب الدوار وفقدان السمع."
+        },
+        "treatment": { 
+            "en": "Diuretics, dietary changes, and vestibular therapy.",
+            "ar": "مدرات البول، تغييرات غذائية، والعلاج الدهليزي."
+        },
+        "specifications": { 
+            "en": "Causes tinnitus and ear fullness, unpredictable episodes.",
+            "ar": "يسبب طنين الأذن وشعور بانسداد الأذن، نوبات غير متوقعة."
+        }
+    },
+    {
+        "id": 157,
+        "name": { "en": "Vertigo", "ar": "الدوار" },
+        "description": { 
+            "en": "Sensation of spinning or dizziness affecting balance.",
+            "ar": "شعور بالدوران أو الدوخة يؤثر على التوازن."
+        },
+        "treatment": { 
+            "en": "Vestibular rehabilitation, medications, or treating underlying cause.",
+            "ar": "إعادة التأهيل الدهليزي، الأدوية، أو علاج السبب الكامن."
+        },
+        "specifications": { 
+            "en": "Can be caused by inner ear issues or neurological conditions.",
+            "ar": "يمكن أن يسببه مشاكل الأذن الداخلية أو الحالات العصبية."
+        }
+    },
+    {
+        "id": 158,
+        "name": { "en": "Hypoglycemia", "ar": "نقص سكر الدم" },
+        "description": { 
+            "en": "Low blood sugar causing shakiness and confusion.",
+            "ar": "انخفاض سكر الدم يسبب الرعشة والارتباك."
+        },
+        "treatment": { 
+            "en": "Glucose intake, dietary changes, and managing diabetes.",
+            "ar": "تناول الجلوكوز، تغييرات غذائية، وإدارة السكري."
+        },
+        "specifications": { 
+            "en": "Common in diabetics, can be life-threatening.",
+            "ar": "شائع عند مرضى السكري، يمكن أن يكون مهددًا للحياة."
+        }
+    },
+    {
+        "id": 159,
+        "name": { "en": "Hyperglycemia", "ar": "فرط سكر الدم" },
+        "description": { 
+            "en": "High blood sugar causing thirst and frequent urination.",
+            "ar": "ارتفاع سكر الدم يسبب العطش والتبول المتكرر."
+        },
+        "treatment": { 
+            "en": "Insulin, oral medications, and lifestyle changes.",
+            "ar": "الأنسولين، الأدوية الفموية، وتغييرات نمط الحياة."
+        },
+        "specifications": { 
+            "en": "Common in diabetes, can lead to complications.",
+            "ar": "شائع في السكري، يمكن أن يؤدي إلى مضاعفات."
+        }
+    },
+    {
+        "id": 160,
+        "name": { "en": "Goiter", "ar": "تضخم الغدة الدرقية" },
+        "description": { 
+            "en": "Enlargement of the thyroid gland causing neck swelling.",
+            "ar": "تضخم الغدة الدرقية يسبب تورم الرقبة."
+        },
+        "treatment": { 
+            "en": "Iodine supplements, surgery, or thyroid medications.",
+            "ar": "مكملات اليود، الجراحة، أو أدوية الغدة الدرقية."
+        },
+        "specifications": { 
+            "en": "Caused by iodine deficiency or thyroid dysfunction.",
+            "ar": "يسببه نقص اليود أو خلل الغدة الدرقية."
+        }
+    },
+    {
+        "id": 161,
+        "name": { "en": "Graves’ Disease", "ar": "مرض غريفز" },
+        "description": { 
+            "en": "Autoimmune disorder causing hyperthyroidism.",
+            "ar": "اضطراب مناعي ذاتي يسبب فرط نشاط الغدة الدرقية."
+        },
+        "treatment": { 
+            "en": "Antithyroid drugs, radioactive iodine, or surgery.",
+            "ar": "الأدوية المضادة للدرقية، اليود المشع، أو الجراحة."
+        },
+        "specifications": { 
+            "en": "Causes eye bulging and weight loss, more common in women.",
+            "ar": "يسبب انتفاخ العين وفقدان الوزن، أكثر شيوعًا عند النساء."
+        }
+    },
+    {
+        "id": 162,
+        "name": { "en": "Hashimoto’s Thyroiditis", "ar": "التهاب الغدة الدرقية هاشيموتو" },
+        "description": { 
+            "en": "Autoimmune disorder causing hypothyroidism.",
+            "ar": "اضطراب مناعي ذاتي يسبب قصور الغدة الدرقية."
+        },
+        "treatment": { 
+            "en": "Levothyroxine replacement therapy.",
+            "ar": "العلاج ببدائل الليفوثيروكسين."
+        },
+        "Specifications": { 
+            "en": "Common in women, can lead to goiter.",
+            "ar": "شائع عند النساء، يمكن أن يؤدي إلى تضخم الغدة الدرقية."
+        }
+    },
+    {
+        "id": 163,
+        "name": { "en": "Adrenal Cancer", "ar": "سرطان الغدة الكظرية" },
+        "description": { 
+            "en": "Malignant tumor in the adrenal glands.",
+            "ar": "ورم خبيث في الغدد الكظرية."
+        },
+        "treatment": { 
+            "en": "Surgery, chemotherapy, and hormone therapy.",
+            "ar": "الجراحة، العلاج الكيميائي، والعلاج الهرموني."
+        },
+        "specifications": { 
+            "en": "Rare, can cause hormonal imbalances.",
+            "ar": "نادر، يمكن أن يسبب اختلالات هرمونية."
+        }
+    },
+    {
+        "id": 164,
+        "name": { "en": "Pheochromocytoma", "ar": "ورم القواتم" },
+        "description": { 
+            "en": "Tumor in the adrenal gland causing excess adrenaline.",
+            "ar": "ورم في الغدة الكظرية يسبب زيادة الأدرينالين."
+        },
+        "treatment": { 
+            "en": "Surgery, blood pressure control, and medications.",
+            "ar": "الجراحة، التحكم في ضغط الدم، والأدوية."
+        },
+        "specifications": { 
+            "en": "Causes hypertension and palpitations, rare condition.",
+            "ar": "يسبب ارتفاع ضغط الدم والخفقان، حالة نادرة."
+        }
+    },
+    {
+        "id": 165,
+        "name": { "en": "Hypopituitarism", "ar": "قصور الغدة النخامية" },
+        "description": { 
+            "en": "Underactive pituitary gland reducing hormone production.",
+            "ar": "غدة نخامية ناقصة النشاط تقلل إنتاج الهرمونات."
+        },
+        "treatment": { 
+            "en": "Hormone replacement therapy and monitoring.",
+            "ar": "العلاج ببدائل الهرمونات والمراقبة."
+        },
+        "specifications": { 
+            "en": "Can affect multiple body systems, caused by tumors or trauma.",
+            "ar": "يمكن أن يؤثر على أنظمة الجسم المتعددة، يسببه الأورام أو الصدمات."
+        }
+    },
+    {
+        "id": 166,
+        "name": { "en": "Acromegaly", "ar": "تضخم الأطراف" },
+        "description": { 
+            "en": "Excess growth hormone causing enlarged body parts.",
+            "ar": "زيادة هرمون النمو تسبب تضخم أجزاء الجسم."
+        },
+        "treatment": { 
+            "en": "Surgery, medications, and radiation therapy.",
+            "ar": "الجراحة، الأدوية، والعلاج الإشعاعي."
+        },
+        "specifications": { 
+            "en": "Caused by pituitary tumors, affects adults.",
+            "ar": "يسببه أورام الغدة النخامية، يؤثر على البالغين."
+        }
+    },
+    {
+        "id": 167,
+        "name": { "en": "Diabetes Insipidus", "ar": "البوال السكري" },
+        "description": { 
+            "en": "Disorder causing excessive thirst and urination.",
+            "ar": "اضطراب يسبب العطش المفرط والتبول."
+        },
+        "treatment": { 
+            "en": "Desmopressin, hydration, and treating underlying cause.",
+            "ar": "الديسموبريسين، الترطيب، وعلاج السبب الكامن."
+        },
+        "specifications": { 
+            "en": "Caused by pituitary or kidney issues, not related to diabetes mellitus.",
+            "ar": "يسببه مشاكل الغدة النخامية أو الكلى، غير مرتبط بالسكري."
+        }
+    },
+    {
+        "id": 168,
+        "name": { "en": "Sjögren’s Syndrome", "ar": "متلازمة شوغرن" },
+        "description": { 
+            "en": "Autoimmune disorder affecting moisture-producing glands.",
+            "ar": "اضطراب مناعي ذاتي يؤثر على الغدد المنتجة للرطوبة."
+        },
+        "treatment": { 
+            "en": "Artificial tears, immunosuppressants, and hydration.",
+            "ar": "الدموع الاصطناعية، مثبطات المناعة، والترطيب."
+        },
+        "specifications": { 
+            "en": "Causes dry eyes and mouth, more common in women.",
+            "ar": "يسبب جفاف العين والفم، أكثر شيوعًا عند النساء."
+        }
+    },
+    {
+        "id": 169,
+        "name": { "en": "Scleroderma", "ar": "التصلب الجلدي" },
+        "description": { 
+            "en": "Autoimmune disease causing skin and organ hardening.",
+            "ar": "مرض مناعي ذاتي يسبب تصلب الجلد والأعضاء."
+        },
+        "treatment": { 
+            "en": "Immunosuppressants, physical therapy, and symptom management.",
+            "ar": "مثبطات المناعة، العلاج الطبيعي، وإدارة الأعراض."
+        },
+        "specifications": { 
+            "en": "Can affect lungs and kidneys, more common in women.",
+            "ar": "يمكن أن يؤثر على الرئتين والكلى، أكثر شيوعًا عند النساء."
+        }
+    },
+    {
+        "id": 170,
+        "name": { "en": "Systemic Lupus Erythematosus", "ar": "الذئبة الحمامية الجهازية" },
+        "description": { 
+            "en": "Autoimmune disease causing widespread inflammation.",
+            "ar": "مرض مناعي ذاتي يسبب التهابًا واسع النطاق."
+        },
+        "treatment": { 
+            "en": "Corticosteroids, immunosuppressants, and antimalarials.",
+            "ar": "الكورتيكوستيرويدات، مثبطات المناعة، ومضادات الملاريا."
+        },
+        "specifications": { 
+            "en": "Affects multiple organs, more common in women.",
+            "ar": "على أعضاء متعددة، أكثر شيوعًا عند النساء."
+        }
+    },
+    {
+        "id": 171,
+        "name": { "en": "Ankylosing Spondylitis", "ar": "التهاب الفقار المقسط" },
+        "description": { 
+            "en": "Chronic inflammatory disease affecting the spine and pelvis.",
+            "ar": "مرض التهابي مزمن يؤثر على العمود الفقري والحوض."
+        },
+        "treatment": { 
+            "en": "Anti-inflammatory drugs, physical therapy, and biologics.",
+            "ar": "الأدوية المضادة للالتهاب، العلاج الطبيعي، والبيولوجيات."
+        },
+        "specifications": { 
+            "en": "Causes stiffness and pain, more common in men.",
+            "ar": "يسبب التيبس والألم، أكثر شيوعًا عند الرجال."
+        }
+    },
+    {
+        "id": 172,
+        "name": { "en": "Psoriatic Arthritis", "ar": "التهاب المفاصل الصدفي" },
+        "description": { 
+            "en": "Joint inflammation associated with psoriasis.",
+            "ar": "التهاب المفاصل المرتبط بالصدفية."
+        },
+        "treatment": { 
+            "en": "NSAIDs, DMARDs, and biologics.",
+            "ar": "مضادات الالتهاب غير الستيرويدية، الأدوية المضادة للروماتيزم، والبيولوجيات."
+        },
+        "specifications": { 
+            "en": "Affects skin and joints, can be progressive.",
+            "ar": "يؤثر على الجلد والمفاصل، يمكن أن يكون تدريجيًا."
+        }
+    },
+    {
+        "id": 173,
+        "name": { "en": "Reactive Arthritis", "ar": "التهاب المفاصل التفاعلي" },
+        "description": { 
+            "en": "Joint inflammation triggered by an infection.",
+            "ar": "التهاب المفاصل ناتج عن عدوى."
+        },
+        "treatment": { 
+            "en": "NSAIDs, antibiotics, and physical therapy.",
+            "ar": "مضادات الالتهاب غير الستيرويدية، المضادات الحيوية، والعلاج الطبيعي."
+        },
+        "specifications": { 
+            "en": "Often follows gastrointestinal or urinary infections.",
+            "ar": "غالبًا يتبع عدوى الجهاز الهضمي أو البولي."
+        }
+    },
+    {
+        "id": 174,
+        "name": { "en": "Septic Arthritis", "ar": "التهاب المفاصل الإنتاني" },
+        "description": { 
+            "en": "Joint infection causing pain and swelling.",
+            "ar": "عدوى المفصل تسبب الألم والتورم."
+        },
+        "treatment": { 
+            "en": "Antibiotics, joint drainage, and physical therapy.",
+            "ar": "المضادات الحيوية، تصريف المفصل، والعلاج الطبيعي."
+        },
+        "specifications": { 
+            "en": "Requires urgent treatment, can damage joints.",
+            "ar": "يتطلب علاجًا عاجلاً، يمكن أن يتلف المفاصل."
+        }
+    },
+    {
+        "id": 175,
+        "name": { "en": "Tendinopathy", "ar": "اعتلال الأوتار" },
+        "description": { 
+            "en": "Chronic tendon injury causing pain and dysfunction.",
+            "ar": "إصابة مزمنة في الأوتار تسبب الألم والخلل الوظيفي."
+        },
+        "treatment": { 
+            "en": "Rest, physical therapy, and corticosteroid injections.",
+            "ar": "الراحة، العلاج الطبيعي، وحقن الكورتيكوستيرويد."
+        },
+        "specifications": { 
+            "en": "Common in athletes, affects tendons like Achilles.",
+            "ar": "شائع عند الرياضيين، يؤثر على الأوتار مثل وتر العرقوب."
+        }
+    },
+    {
+        "id": 176,
+        "name": { "en": "Plantar Fasciitis", "ar": "التهاب اللفافة الأخمصية" },
+        "description": { 
+            "en": "Inflammation of the plantar fascia causing heel pain.",
+            "ar": "التهاب اللفافة الأخمصية يسبب ألم الكعب."
+        },
+        "treatment": { 
+            "en": "Stretching, orthotics, and anti-inflammatory drugs.",
+            "ar": "التمدد، الأجهزة التقويمية، ومضادات الالتهاب."
+        },
+        "specifications": { 
+            "en": "Common in runners, worsened by tight footwear.",
+            "ar": "شائع عند المتسابقين، يزداد سوءًا بسبب الأحذية الضيقة."
+        }
+    },
+    {
+        "id": 177,
+        "name": { "en": "Bunion", "ar": "الجُنَيْحَة" },
+        "description": { 
+            "en": "Bony bump at the base of the big toe causing pain.",
+            "ar": "نتوء عظمي عند قاعدة إصبع القدم الكبير يسبب الألم."
+        },
+        "treatment": { 
+            "en": "Orthotics, pain relievers, or surgery.",
+            "ar": "الأجهزة التقويمية، مسكنات الألم، أو الجراحة."
+        },
+        "specifications": { 
+            "en": "Caused by tight shoes or genetics, more common in women.",
+            "ar": "يسببه الأحذية الضيقة أو الوراثة، أكثر شيوعًا عند النساء."
+        }
+    },
+    {
+        "id": 178,
+        "name": { "en": "Hammertoe", "ar": "إصبع القدم المطرقية" },
+        "description": { 
+            "en": "Toe deformity causing bending at the middle joint.",
+            "ar": "تشوه إصبع القدم يسبب انحناء في المفصل الأوسط."
+        },
+        "treatment": { 
+            "en": "Orthotics, corrective shoes, or surgery.",
+            "ar": "الأجهزة التقويمية، الأحذية التصحيحية، أو الجراحة."
+        },
+        "specifications": { 
+            "en": "Caused by tight footwear or muscle imbalance.",
+            "ar": "يسببه الأحذية الضيقة أو عدم توازن العضلات."
+        }
+    },
+    {
+        "id": 179,
+        "name": { "en": "Gingivitis", "ar": "التهاب اللثة" },
+        "description": { 
+            "en": "Inflammation of the gums causing redness and bleeding.",
+            "ar": "التهاب اللثة يسبب الاحمرار والنزيف."
+        },
+        "treatment": { 
+            "en": "Improved oral hygiene, dental cleanings, and antibiotics.",
+            "ar": "تحسين نظافة الفم، تنظيف الأسنان، والمضادات الحيوية."
+        },
+        "specifications": { 
+            "en": "Caused by plaque buildup, can lead to periodontitis.",
+            "ar": "يسببه تراكم اللويحات، يمكن أن يؤدي إلى التهاب دواعم السن."
+        }
+    },
+     {
+        "id": 180,
+        "name": { "en": "Periodontitis", "ar": "التهاب دواعم السن" },
+        "description": { 
+            "en": "Advanced gum disease causing bone and tooth loss.",
+            "ar": "مرض لثة متقدم يسبب فقدان العظم والأسنان."
+        },
+        "treatment": { 
+            "en": "Scaling, root planing, and surgery.",
+            "ar": "كشط الأسنان، تنظيف الجذور، والجراحة."
+        },
+        "specifications": { 
+            "en": "Caused by untreated gingivitis, affects adults.",
+            "ar": "يسببه التهاب اللثة غير المعالج، يؤثر على البالغين."
+        }
+    },
+    {
+        "id": 181,
+        "name": { "en": "Oral Cancer", "ar": "سرطان الفم" },
+        "description": { 
+            "en": "Malignant tumor in the mouth or throat.",
+            "ar": "ورم خبيث في الفم أو الحلق."
+        },
+        "treatment": { 
+            "en": "Surgery, radiation, and chemotherapy.",
+            "ar": "الجراحة، الإشعاع، والعلاج الكيميائي."
+        },
+        "specifications": { 
+            "en": "Linked to tobacco and alcohol use, can affect tongue or lips.",
+            "ar": "مرتبط باستخدام التبغ والكحول، يمكن أن يؤثر على اللسان أو الشفاه."
+        }
+    },
+    {
+        "id": 182,
+        "name": { "en": "Temporomandibular Joint Disorder", "ar": "اضطراب المفصل الصدغي الفكي" },
+        "description": { 
+            "en": "Pain and dysfunction in the jaw joint and muscles.",
+            "ar": "ألم وخلل وظيفي في مفصل الفك والعضلات."
+        },
+        "treatment": { 
+            "en": "Pain relievers, physical therapy, and bite splints.",
+            "ar": "مسكنات الألم، العلاج الطبيعي، وجبائر العض."
+        },
+        "specifications": { 
+            "en": "Caused by stress, teeth grinding, or injury.",
+            "ar": "يسببه التوتر، صرير الأسنان، أو الإصابة."
+        }
+    },
+    {
+        "id": 183,
+        "name": { "en": "Glaucoma", "ar": "الجلوكوما" },
+        "description": { 
+            "en": "Increased eye pressure damaging the optic nerve.",
+            "ar": "زيادة ضغط العين مما يؤدي إلى تلف العصب البصري."
+        },
+        "treatment": { 
+            "en": "Eye drops, laser treatment, or surgery.",
+            "ar": "قطرات العين، العلاج بالليزر، أو الجراحة."
+        },
+        "specifications": { 
+            "en": "Can lead to blindness, common in older adults.",
+            "ar": "يمكن أن يؤدي إلى العمى، شائع عند كبار السن."
+        }
+    },
+    {
+        "id": 184,
+        "name": { "en": "Cataracts", "ar": "إعتام عدسة العين" },
+        "description": { 
+            "en": "Clouding of the eye’s lens causing blurred vision.",
+            "ar": "تعتيم عدسة العين يسبب رؤية ضبابية."
+        },
+        "treatment": { 
+            "en": "Surgical lens replacement.",
+            "ar": "استبدال العدسة جراحيًا."
+        },
+        "specifications": { 
+            "en": "Common in aging, can be congenital or trauma-related.",
+            "ar": "شائع مع التقدم في العمر، يمكن أن يكون خلقيًا أو ناتجًا عن صدمة."
+        }
+    },
+    {
+        "id": 185,
+        "name": { "en": "Macular Degeneration", "ar": "التنكس البقعي" },
+        "description": { 
+            "en": "Deterioration of the retina’s macula affecting central vision.",
+            "ar": "تدهور البقعة في الشبكية يؤثر على الرؤية المركزية."
+        },
+        "treatment": { 
+            "en": "Anti-VEGF injections, laser therapy, and supplements.",
+            "ar": "حقن مضادات VEGF، العلاج بالليزر، والمكملات."
+        },
+        "specifications": { 
+            "en": "Age-related, can be wet or dry type.",
+            "ar": "مرتبط بالعمر، يمكن أن يكون من النوع الرطب أو الجاف."
+        }
+    },
+    {
+        "id": 186,
+        "name": { "en": "Retinal Detachment", "ar": "انفصال الشبكية" },
+        "description": { 
+            "en": "Separation of the retina from the eye’s back wall.",
+            "ar": "انفصال الشبكية عن جدار العين الخلفي."
+        },
+        "treatment": { 
+            "en": "Surgical repair, laser therapy, or cryotherapy.",
+            "ar": "إصلاح جراحي، العلاج بالليزر، أو العلاج بالتبريد."
+        },
+        "specifications": { 
+            "en": "Causes floaters and vision loss, requires urgent treatment.",
+            "ar": "يسبب عوائم وفقدان البصر، يتطلب علاجًا عاجلاً."
+        }
+    },
+    {
+        "id": 187,
+        "name": { "en": "Conjunctivitis", "ar": "التهاب الملتحمة" },
+        "description": { 
+            "en": "Inflammation of the conjunctiva causing red, itchy eyes.",
+            "ar": "التهاب الملتحمة يسبب احمرار وحكة في العينين."
+        },
+        "treatment": { 
+            "en": "Antibiotics for bacterial, antihistamines for allergic, or antivirals.",
+            "ar": "المضادات الحيوية للبكتيرية، مضادات الهيستامين للحساسية، أو مضادات الفيروسات."
+        },
+        "specifications": { 
+            "en": "Can be bacterial, viral, or allergic, highly contagious.",
+            "ar": "يمكن أن يكون بكتيريًا، فيروسيًا، أو تحسسيًا، شديد العدوى."
+        }
+    },
+    {
+        "id": 188,
+        "name": { "en": "Uveitis", "ar": "التهاب القزحية" },
+        "description": { 
+            "en": "Inflammation of the uvea causing eye pain and vision loss.",
+            "ar": "التهاب القزحية يسبب ألم العين وفقدان البصر."
+        },
+        "treatment": { 
+            "en": "Corticosteroids, immunosuppressants, and treating underlying cause.",
+            "ar": "الكورتيكوستيرويدات، مثبطات المناعة، وعلاج السبب الكامن."
+        },
+        "specifications": { 
+            "en": "Linked to autoimmune diseases or infections.",
+            "ar": "مرتبط بالأمراض المناعية الذاتية أو العدوى."
+        }
+    },
+    {
+        "id": 189,
+        "name": { "en": "Dry Eye Syndrome", "ar": "متلازمة جفاف العين" },
+        "description": { 
+            "en": "Insufficient tear production causing eye discomfort.",
+            "ar": "إنتاج غير كافٍ للدموع يسبب إزعاج العين."
+        },
+        "treatment": { 
+            "en": "Artificial tears, punctal plugs, and anti-inflammatory drugs.",
+            "ar": "الدموع الاصطناعية، سدادات القنوات، ومضادات الالتهاب."
+        },
+        "specifications": { 
+            "en": "Common in older adults, linked to medications or autoimmune diseases.",
+            "ar": "شائع عند كبار السن، مرتبط بالأدوية أو الأمراض المناعية الذاتية."
+        }
+    },
+    {
+        "id": 190,
+        "name": { "en": "Corneal Ulcer", "ar": "قرحة القرنية" },
+        "description": { 
+            "en": "Open sore on the cornea causing pain and vision issues.",
+            "ar": "قرحة مفتوحة على القرنية تسبب الألم ومشاكل الرؤية."
+        },
+        "treatment": { 
+            "en": "Antibiotic or antifungal eye drops, and pain management.",
+            "ar": "قطرات العين المضادة للبكتيريا أو الفطريات، وإدارة الألم."
+        },
+        "specifications": { 
+            "en": "Often caused by infections or contact lens misuse.",
+            "ar": "غالبًا يسببه العدوى أو سوء استخدام العدسات اللاصقة."
+        }
+    },
+    
+    {
+        "id": 191,
+        "name": { "en": "Keratitis", "ar": "التهاب القرنية" },
+        "description": { 
+            "en": "Inflammation of the cornea causing pain and blurred vision.",
+            "ar": "التهاب القرنية يسبب الألم وتشوش الرؤية."
+        },
+        "treatment": { 
+            "en": "Antibiotic, antiviral, or antifungal eye drops, and pain relief.",
+            "ar": "قطرات عين مضادة للبكتيريا، الفيروسات، أو الفطريات، وتسكين الألم."
+        },
+        "specifications": { 
+            "en": "Can be caused by infections, injury, or contact lenses.",
+            "ar": "يمكن أن يسببه العدوى، الإصابة، أو العدسات اللاصقة."
+        }
+    },
+    {
+        "id": 192,
+        "name": { "en": "Trigeminal Neuralgia", "ar": "ألم العصب الثلاثي" },
+        "description": { 
+            "en": "Chronic pain condition affecting the trigeminal nerve in the face.",
+            "ar": "حالة ألم مزمن تؤثر على العصب الثلاثي في الوجه."
+        },
+        "treatment": { 
+            "en": "Anticonvulsants, nerve blocks, or surgery.",
+            "ar": "مضادات التشنج، الحقن العصبية، أو الجراحة."
+        },
+        "specifications": { 
+            "en": "Causes severe facial pain, more common in women.",
+            "ar": "يسبب ألمًا شديدًا في الوجه، أكثر شيوعًا عند النساء."
+        }
+    },
+    {
+        "id": 193,
+        "name": { "en": "Carpal Tunnel Syndrome", "ar": "متلازمة النفق الرسغي" },
+        "description": { 
+            "en": "Compression of the median nerve causing hand numbness and pain.",
+            "ar": "ضغط على العصب المتوسط يسبب خدرًا وألمًا في اليد."
+        },
+        "treatment": { 
+            "en": "Wrist splints, corticosteroids, or surgery.",
+            "ar": "جبائر المعصم، الكورتيكوستيرويدات، أو الجراحة."
+        },
+        "specifications": { 
+            "en": "Common in repetitive hand movements, affects women more.",
+            "ar": "شائع في الحركات المتكررة لليد، يؤثر على النساء أكثر."
+        }
+    },
+    {
+        "id": 194,
+        "name": { "en": "Fibromyalgia", "ar": "الألم العضلي الليفي" },
+        "description": { 
+            "en": "Chronic condition causing widespread pain and fatigue.",
+            "ar": "حالة مزمنة تسبب ألمًا واسع النطاق وإرهاقًا."
+        },
+        "treatment": { 
+            "en": "Pain relievers, antidepressants, and physical therapy.",
+            "ar": "مسكنات الألم، مضادات الاكتئاب، والعلاج الطبيعي."
+        },
+        "specifications": { 
+            "en": "Often accompanied by sleep issues, more common in women.",
+            "ar": "غالبًا مصحوب بمشاكل النوم، أكثر شيوعًا عند النساء."
+        }
+    },
+    {
+        "id": 195,
+        "name": { "en": "Chronic Fatigue Syndrome", "ar": "متلازمة الإرهاق المزمن" },
+        "description": { 
+            "en": "Persistent fatigue not relieved by rest, affecting daily life.",
+            "ar": "إرهاق مستمر لا يخف بالراحة، يؤثر على الحياة اليومية."
+        },
+        "treatment": { 
+            "en": "Cognitive behavioral therapy, graded exercise, and symptom management.",
+            "ar": "العلاج السلوكي المعرفي، التمارين التدريجية، وإدارة الأعراض."
+        },
+        "specifications": { 
+            "en": "Cause unknown, often follows viral infections.",
+            "ar": "السبب غير معروف، غالبًا يتبع العدوى الفيروسية."
+        }
+    },
+    {
+        "id": 196,
+        "name": { "en": "Endometriosis", "ar": "بطانة الرحم المهاجرة" },
+        "description": { 
+            "en": "Growth of uterine tissue outside the uterus causing pain.",
+            "ar": "نمو نسيج الرحم خارج الرحم يسبب الألم."
+        },
+        "treatment": { 
+            "en": "Hormonal therapy, pain relievers, or surgery.",
+            "ar": "العلاج الهرموني، مسكنات الألم، أو الجراحة."
+        },
+        "specifications": { 
+            "en": "Common in women of reproductive age, can cause infertility.",
+            "ar": "شائع عند النساء في سن الإنجاب، يمكن أن يسبب العقم."
+        }
+    },
+    {
+        "id": 197,
+        "name": { "en": "Polycystic Ovary Syndrome", "ar": "متلازمة تكيس المبايض" },
+        "description": { 
+            "en": "Hormonal disorder causing irregular periods and cysts.",
+            "ar": "اضطراب هرموني يسبب دورات شهرية غير منتظمة وتكيسات."
+        },
+        "treatment": { 
+            "en": "Hormonal contraceptives, metformin, and lifestyle changes.",
+            "ar": "موانع الحمل الهرمونية، الميتفورمين، وتغييرات نمط الحياة."
+        },
+        "specifications": { 
+            "en": "Linked to insulin resistance, affects fertility.",
+            "ar": "مرتبط بمقاومة الأنسولين، يؤثر على الخصوبة."
+        }
+    },
+    {
+        "id": 198,
+        "name": { "en": "Gout", "ar": "النقرس" },
+        "description": { 
+            "en": "Arthritis caused by uric acid buildup in joints.",
+            "ar": "التهاب المفاصل الناتج عن تراكم حمض اليوريك في المفاصل."
+        },
+        "treatment": { 
+            "en": "Anti-inflammatory drugs, urate-lowering therapy, and dietary changes.",
+            "ar": "الأدوية المضادة للالتهاب، العلاج بتخفيض اليورات، وتغييرات غذائية."
+        },
+        "specifications": { 
+            "en": "Causes sudden joint pain, more common in men.",
+            "ar": "يسبب ألمًا مفاجئًا في المفاصل، أكثر شيوعًا عند الرجال."
+        }
+    },
+    {
+        "id": 199,
+        "name": { "en": "Rosacea", "ar": "الوردية" },
+        "description": { 
+            "en": "Chronic skin condition causing facial redness and bumps.",
+            "ar": "حالة جلدية مزمنة تسبب احمرار الوجه والنتوءات."
+        },
+        "treatment": { 
+            "en": "Topical medications, antibiotics, and laser therapy.",
+            "ar": "الأدوية الموضعية، المضادات الحيوية، والعلاج بالليزر."
+        },
+        "specifications": { 
+            "en": "Triggered by sun, stress, or spicy foods, affects adults.",
+            "ar": "يُحفز بالشمس، التوتر، أو الأطعمة الحارة، يؤثر على البالغين."
+        }
+    },
+    {
+        "id": 200,
+        "name": { "en": "Eczema", "ar": "الأكزيما" },
+        "description": { 
+            "en": "Chronic skin condition causing itchy, inflamed patches.",
+            "ar": "حالة جلدية مزمنة تسبب بقعًا مثيرة للحكة وملتهبة."
+        },
+        "treatment": { 
+            "en": "Moisturizers, topical steroids, and antihistamines.",
+            "ar": "المرطبات، الستيرويدات الموضعية، ومضادات الهيستامين."
+        },
+        "specifications": { 
+            "en": "Common in children, linked to allergies or genetics.",
+            "ar": "شائع عند الأطفال، مرتبط بالحساسية أو الوراثة."
+        }
+    }
+
+        ];
+
+        let currentLang = 'en';
+
+        function toggleLanguage(lang) {
+            currentLang = lang;
+            document.querySelector('#searchInput').placeholder = lang === 'en' ? 'Enter disease name...' : 'أدخل اسم المرض...';
+            searchDisease();
+        }
+
+        function searchDisease() {
+            const query = document.querySelector('#searchInput').value.toLowerCase();
+            const resultsDiv = document.querySelector('#results');
+            resultsDiv.innerHTML = '';
+
+            const filteredDiseases = diseases.filter(disease => 
+                disease.name[currentLang].toLowerCase().includes(query)
+            );
+
+            if (filteredDiseases.length === 0) {
+                resultsDiv.innerHTML = `<p>${currentLang === 'en' ? 'No diseases found.' : 'لم يتم العثور على أمراض.'}</p>`;
+                return;
+            }
+
+            filteredDiseases.forEach(disease => {
+                const card = document.createElement('div');
+                card.className = 'disease-card';
+                card.innerHTML = `
+                    <h3>${disease.name[currentLang]}</h3>
+                    <p><strong>${currentLang === 'en' ? 'Description' : 'الوصف'}:</strong> ${disease.description[currentLang]}</p>
+                    <p><strong>${currentLang === 'en' ? 'Treatment' : 'العلاج'}:</strong> ${disease.treatment[currentLang]}</p>
+                    <p><strong>${currentLang === 'en' ? 'Medical Specifications' : 'المواصفات الطبية'}:</strong> ${disease.specifications[currentLang]}</p>
+                `;
+                resultsDiv.appendChild(card);
+            });
+        }
+
+        window.onload = () => {
+            document.querySelector('#searchInput').focus();
+        };
+    </script>
+</body>
+</html>
